@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="星願城堡廚房" />
   <meta name="application-name" content="星願城堡廚房" />
-  <meta name="theme-color" content="#1e265c" />
+  <meta name="theme-color" content="#151a45" />
   <link id="pwa-icon-192" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link id="pwa-apple-icon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link id="pwa-manifest-link" rel="manifest" href="./manifest.json" />
@@ -32,21 +32,24 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: radial-gradient(circle at 50% 0%, #3a5599 0%, #1d2b5b 60%, #111838 100%);
+      background-color: #151a45;
+      background-image: radial-gradient(circle at 50% 0%, #3a5599 0%, #1d2b5b 60%, #111838 100%);
       color: #3d2c1e;
+      overscroll-behavior: none;
     }
 
-    /* Bright fairytale cream-tile mobile app shell (inspired by Merge Cooking) */
+    /* Full-bleed mobile app shell (zero white bars on iPhone & Android) */
     #app-shell {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
       width: 100%;
       max-width: min(540px, 100vw);
       height: 100%;
-      height: 100dvh;
-      min-height: 100%;
-      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      position: relative;
       background-color: #ebd7c0;
       background-image:
         linear-gradient(rgba(181, 146, 114, 0.22) 1px, transparent 1px),
@@ -54,8 +57,14 @@
       background-size: 28px 28px;
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 240, 210, 0.45);
       overflow: hidden;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+    }
+    #scenic-header {
+      padding-top: max(6px, env(safe-area-inset-top)) !important;
+    }
+    #kitchen-footer {
+      height: calc(64px + env(safe-area-inset-bottom));
+      max-height: calc(64px + env(safe-area-inset-bottom));
+      padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
     }
 
     /* Theme Ambient Falling Particles */
@@ -824,7 +833,7 @@
       </div>
 
       <!-- MINIMALIST FIXED-HEIGHT BOTTOM BAR: Cream Info Capsule + SINGLE Menu Button -->
-      <footer class="shrink-0 h-[64px] max-h-[64px] px-2 pb-1.5 pt-0.5 flex items-center gap-2 min-w-0 overflow-hidden">
+      <footer id="kitchen-footer" class="shrink-0 px-2 pt-0.5 flex items-center gap-2 min-w-0 overflow-hidden">
         <!-- Left: Fixed-height Cream Item Info Capsule (NEVER squeezes board!) -->
         <div id="info-capsule-box" class="info-capsule flex-1 min-w-0 rounded-2xl px-2.5 flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -3525,6 +3534,192 @@
         };
       }
 
+      const LEGACY_CUSTOMER_NAME_MAP = {
+        '玻璃鞋公主': '星願公主',
+        '仙境瘋帽客': '奇幻帽客'
+      };
+
+      function resolveCustomer(cust) {
+        const rawName = (cust && cust.name) || '';
+        const mappedName = LEGACY_CUSTOMER_NAME_MAP[rawName] || rawName;
+        return CUSTOMERS.find(c => c.name === mappedName) ||
+          CUSTOMERS.find(c => cust && c.emoji === cust.emoji) ||
+          CUSTOMERS[0];
+      }
+
+      function serializeStateForSave(st) {
+        const slimOrders = Array.isArray(st.orders)
+          ? st.orders.map(o => ({
+              ...o,
+              customer: o.customer ? { name: o.customer.name, emoji: o.customer.emoji } : { name: CUSTOMERS[0].name, emoji: CUSTOMERS[0].emoji }
+            }))
+          : [];
+        return JSON.stringify({ ...st, orders: slimOrders });
+      }
+
+      function migrateState(parsed) {
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.board)) {
+          throw new Error('invalid save');
+        }
+        const fresh = createInitialState();
+        // Normalize board length safely to BOARD_SIZE (63) using REAL cell kinds
+        const nextBoard = new Array(BOARD_SIZE).fill(null);
+        for (let i = 0; i < Math.min(parsed.board.length, BOARD_SIZE); i++) {
+          const cell = parsed.board[i];
+          if (!cell || typeof cell !== 'object') { nextBoard[i] = null; continue; }
+          if (cell.kind === 'ingredient' && !ITEM_MAP[cell.id]) { nextBoard[i] = null; continue; }
+          if (cell.kind === 'dish' && !DISH_MAP[cell.id]) { nextBoard[i] = null; continue; }
+          if (cell.kind === 'generator' && !CHAINS[cell.chainId]) { nextBoard[i] = null; continue; }
+          if (cell.kind === 'bubble' && !ITEM_MAP[cell.id] && !DISH_MAP[cell.id]) { nextBoard[i] = null; continue; }
+          nextBoard[i] = cell;
+        }
+        parsed.board = nextBoard;
+
+        // Core numeric stats
+        if (typeof parsed.level !== 'number' || isNaN(parsed.level) || parsed.level < 1) parsed.level = fresh.level;
+        if (typeof parsed.xp !== 'number' || isNaN(parsed.xp) || parsed.xp < 0) parsed.xp = fresh.xp;
+        if (typeof parsed.coins !== 'number' || isNaN(parsed.coins) || parsed.coins < 0) parsed.coins = fresh.coins;
+        if (typeof parsed.gems !== 'number' || isNaN(parsed.gems) || parsed.gems < 0) parsed.gems = fresh.gems;
+        if (typeof parsed.stars !== 'number' || isNaN(parsed.stars) || parsed.stars < 0) parsed.stars = fresh.stars;
+        if (typeof parsed.energy !== 'number' || isNaN(parsed.energy) || parsed.energy < 0) parsed.energy = fresh.energy;
+        if (typeof parsed.completedStages !== 'number' || isNaN(parsed.completedStages) || parsed.completedStages < 0) parsed.completedStages = 0;
+        if (typeof parsed.viewingChapter !== 'number' || isNaN(parsed.viewingChapter) || parsed.viewingChapter < 1) {
+          parsed.viewingChapter = Math.min(10, Math.floor(parsed.completedStages / 6) + 1);
+        }
+        if (typeof parsed.multiplier !== 'number' || ![1, 2, 4].includes(parsed.multiplier)) parsed.multiplier = 1;
+        if (typeof parsed.festivalDishes !== 'number' || isNaN(parsed.festivalDishes)) parsed.festivalDishes = 0;
+        if (typeof parsed.lastEnergyAt !== 'number' || isNaN(parsed.lastEnergyAt)) parsed.lastEnergyAt = Date.now();
+        if (typeof parsed.infEnergyUntil !== 'number' || isNaN(parsed.infEnergyUntil)) parsed.infEnergyUntil = 0;
+        if (typeof parsed.seenWelcome !== 'boolean') parsed.seenWelcome = true;
+
+        // Normalize 24-slot storage, tray, genVault, unlockedChains
+        const normStorage = Array(24).fill(null);
+        if (Array.isArray(parsed.storage)) {
+          for (let i = 0; i < Math.min(parsed.storage.length, 24); i++) {
+            normStorage[i] = parsed.storage[i] || null;
+          }
+        }
+        parsed.storage = normStorage;
+        if (!Array.isArray(parsed.tray)) parsed.tray = [];
+        if (!Array.isArray(parsed.genVault)) parsed.genVault = [];
+        if (!Array.isArray(parsed.unlockedChains) || parsed.unlockedChains.length === 0) {
+          parsed.unlockedChains = ['bakery', 'fruit', 'dairy'];
+        }
+        if (!Array.isArray(parsed.unlockedThemes) || parsed.unlockedThemes.length === 0) parsed.unlockedThemes = ['classic'];
+        if (!parsed.activeTheme) parsed.activeTheme = 'classic';
+        if (!parsed.genState || typeof parsed.genState !== 'object') parsed.genState = {};
+
+        // Upgrades & skills
+        if (!parsed.appLevels || typeof parsed.appLevels !== 'object') parsed.appLevels = { pan: 1, oven: 1, blender: 1, counter: 1 };
+        ['pan', 'oven', 'blender', 'counter'].forEach(k => {
+          if (typeof parsed.appLevels[k] !== 'number' || parsed.appLevels[k] < 1) parsed.appLevels[k] = 1;
+        });
+        if (!parsed.skills || typeof parsed.skills !== 'object') parsed.skills = { maxEnergy: 0, luckyDrop: 0, tipBonus: 0 };
+        ['maxEnergy', 'luckyDrop', 'tipBonus'].forEach(k => {
+          if (typeof parsed.skills[k] !== 'number' || parsed.skills[k] < 0) parsed.skills[k] = 0;
+        });
+        if (!Array.isArray(parsed.quests) || parsed.quests.length === 0) parsed.quests = fresh.quests;
+
+        // Strict energy <= maxEnergy cap
+        const targetMaxEnergy = 100 + (parsed.skills.maxEnergy || 0) * 20;
+        parsed.maxEnergy = targetMaxEnergy;
+        parsed.energy = Math.max(0, Math.min(parsed.maxEnergy, parsed.energy));
+
+        // Appliances
+        if (!parsed.appliances || typeof parsed.appliances !== 'object') parsed.appliances = fresh.appliances;
+        APPLIANCES.forEach(a => {
+          if (!parsed.appliances[a.id] || typeof parsed.appliances[a.id] !== 'object') {
+            parsed.appliances[a.id] = { ingredients: [], cookingRecipeId: null, finishAt: 0, readyDishId: null };
+          } else if (!Array.isArray(parsed.appliances[a.id].ingredients)) {
+            parsed.appliances[a.id].ingredients = [];
+          }
+        });
+
+        // Object maps: discovered, claimedCodex, stats
+        if (!parsed.discovered || typeof parsed.discovered !== 'object' || Array.isArray(parsed.discovered)) {
+          parsed.discovered = { ...fresh.discovered };
+        }
+        if (!parsed.claimedCodex || typeof parsed.claimedCodex !== 'object' || Array.isArray(parsed.claimedCodex)) {
+          parsed.claimedCodex = {};
+        }
+        if (!parsed.stats || typeof parsed.stats !== 'object') {
+          parsed.stats = { orders: 0, merges: 0, cooks: 0 };
+        } else {
+          if (typeof parsed.stats.orders !== 'number') parsed.stats.orders = 0;
+          if (typeof parsed.stats.merges !== 'number') parsed.stats.merges = 0;
+          if (typeof parsed.stats.cooks !== 'number') parsed.stats.cooks = 0;
+        }
+
+        // Remap orders' customers to live CUSTOMERS (attaches watercolor portrait imgs in memory)
+        if (!Array.isArray(parsed.orders)) {
+          parsed.orders = [];
+        } else {
+          parsed.orders = parsed.orders.filter(o => o && Array.isArray(o.wants) && o.wants.length > 0).map(o => ({
+            ...o,
+            customer: resolveCustomer(o.customer)
+          }));
+        }
+        return parsed;
+      }
+
+      // IndexedDB backup helper (guards iOS PWA / Safari against localStorage eviction)
+      const IDB_NAME = 'starlight_kitchen_db';
+      const IDB_STORE = 'saves';
+      function idbWrite(jsonStr) {
+        try {
+          if (!('indexedDB' in window)) return;
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).put(jsonStr, SAVE_KEY);
+            } catch (e) {}
+          };
+        } catch (e) {}
+      }
+      function idbRead(cb) {
+        try {
+          if (!('indexedDB' in window)) { cb(null); return; }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction(IDB_STORE, 'readonly');
+              const g = tx.objectStore(IDB_STORE).get(SAVE_KEY);
+              g.onsuccess = () => cb(g.result || null);
+              g.onerror = () => cb(null);
+            } catch (e) { cb(null); }
+          };
+          req.onerror = () => cb(null);
+        } catch (e) { cb(null); }
+      }
+
+      let loadedFromLocalStorage = false;
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const migrated = migrateState(JSON.parse(raw));
+            loadedFromLocalStorage = true;
+            return migrated;
+          }
+        } catch (e) {}
+        return createInitialState();
+      }
+
+      function saveState() {
+        try {
+          const serialized = serializeStateForSave(state);
+          localStorage.setItem(SAVE_KEY, serialized);
+          idbWrite(serialized);
+        } catch (e) {}
+      }
+
       let state = loadState();
       let selectedCell = null;
       let activeSubpage = null; // null = kitchen, or 'restaurant'|'recipes'|'vault'|'bag'
@@ -3572,110 +3767,6 @@
       let nextOrderUid = 1;
       let lastInteractAt = Date.now();
       let idleHintActive = false;
-
-      const LEGACY_CUSTOMER_NAME_MAP = {
-        '玻璃鞋公主': '星願公主',
-        '仙境瘋帽客': '奇幻帽客'
-      };
-
-      function migrateState(parsed) {
-        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.board)) {
-          throw new Error('invalid save');
-        }
-        const fresh = createInitialState();
-        // Normalize board length safely to BOARD_SIZE (63)
-        const nextBoard = new Array(BOARD_SIZE).fill(null);
-        for (let i = 0; i < Math.min(parsed.board.length, BOARD_SIZE); i++) {
-          const cell = parsed.board[i];
-          if (!cell || typeof cell !== 'object') { nextBoard[i] = null; continue; }
-          if (cell.kind === 'item' && !ITEM_MAP[cell.id]) { nextBoard[i] = null; continue; }
-          if (cell.kind === 'dish' && !DISH_MAP[cell.id]) { nextBoard[i] = null; continue; }
-          if (cell.kind === 'gen' && !GEN_MAP[cell.id]) { nextBoard[i] = null; continue; }
-          if (cell.kind === 'bubble' && !ITEM_MAP[cell.id] && !DISH_MAP[cell.id]) { nextBoard[i] = null; continue; }
-          nextBoard[i] = cell;
-        }
-        parsed.board = nextBoard;
-
-        // Backfill all new-version fields while preserving old progress & resources
-        if (typeof parsed.level !== 'number' || isNaN(parsed.level)) parsed.level = fresh.level;
-        if (typeof parsed.xp !== 'number' || isNaN(parsed.xp)) parsed.xp = fresh.xp;
-        if (typeof parsed.coins !== 'number' || isNaN(parsed.coins)) parsed.coins = fresh.coins;
-        if (typeof parsed.gems !== 'number' || isNaN(parsed.gems)) parsed.gems = fresh.gems;
-        if (typeof parsed.stars !== 'number' || isNaN(parsed.stars)) parsed.stars = fresh.stars;
-        if (typeof parsed.energy !== 'number' || isNaN(parsed.energy)) parsed.energy = fresh.energy;
-        if (typeof parsed.completedStages !== 'number' || isNaN(parsed.completedStages)) parsed.completedStages = 0;
-        if (typeof parsed.viewingChapter !== 'number' || isNaN(parsed.viewingChapter)) parsed.viewingChapter = Math.min(10, Math.floor(parsed.completedStages / 6) + 1);
-        if (typeof parsed.spawnMultiplier !== 'number' || ![1, 2, 4].includes(parsed.spawnMultiplier)) parsed.spawnMultiplier = 1;
-        if (typeof parsed.wands !== 'number' || isNaN(parsed.wands)) parsed.wands = 0;
-
-        if (!Array.isArray(parsed.storage)) parsed.storage = [];
-        if (!Array.isArray(parsed.tray)) parsed.tray = [];
-        if (!Array.isArray(parsed.genVault)) parsed.genVault = [];
-        if (!Array.isArray(parsed.unlockedThemes)) parsed.unlockedThemes = ['classic'];
-        if (!parsed.activeTheme) parsed.activeTheme = 'classic';
-        if (!parsed.genState || typeof parsed.genState !== 'object') parsed.genState = {};
-        if (!parsed.appLevels || typeof parsed.appLevels !== 'object') parsed.appLevels = { pan: 1, oven: 1, blender: 1, counter: 1 };
-        ['pan', 'oven', 'blender', 'counter'].forEach(k => {
-          if (typeof parsed.appLevels[k] !== 'number' || parsed.appLevels[k] < 1) parsed.appLevels[k] = 1;
-        });
-        if (!parsed.skills || typeof parsed.skills !== 'object') parsed.skills = { maxEnergy: 0, luckyDrop: 0, tipBonus: 0 };
-        ['maxEnergy', 'luckyDrop', 'tipBonus'].forEach(k => {
-          if (typeof parsed.skills[k] !== 'number' || parsed.skills[k] < 0) parsed.skills[k] = 0;
-        });
-        if (!Array.isArray(parsed.quests) || parsed.quests.length === 0) parsed.quests = fresh.quests;
-        if (typeof parsed.lastEnergyAt !== 'number') parsed.lastEnergyAt = Date.now();
-        if (typeof parsed.infEnergyUntil !== 'number') parsed.infEnergyUntil = 0;
-        if (typeof parsed.festivalDishes !== 'number') parsed.festivalDishes = 0;
-
-        const targetMaxEnergy = 100 + (parsed.skills.maxEnergy || 0) * 20;
-        parsed.maxEnergy = targetMaxEnergy;
-        parsed.energy = Math.max(0, Math.min(parsed.maxEnergy, parsed.energy));
-
-        // Normalize appliances
-        if (!parsed.appliances || typeof parsed.appliances !== 'object') parsed.appliances = fresh.appliances;
-        APPLIANCES.forEach(a => {
-          if (!parsed.appliances[a.id]) {
-            parsed.appliances[a.id] = { ingredients: [], cookingRecipeId: null, finishAt: 0, readyDishId: null };
-          } else if (!Array.isArray(parsed.appliances[a.id].ingredients)) {
-            parsed.appliances[a.id].ingredients = [];
-          }
-        });
-
-        // Normalize discovered / claimed arrays
-        if (!Array.isArray(parsed.discoveredItems)) parsed.discoveredItems = fresh.discoveredItems;
-        if (!Array.isArray(parsed.discoveredDishes)) parsed.discoveredDishes = [];
-        if (!Array.isArray(parsed.claimedCodexItems)) parsed.claimedCodexItems = [];
-        if (!Array.isArray(parsed.claimedCodexDishes)) parsed.claimedCodexDishes = [];
-
-        // Remap old orders' customers to latest CUSTOMERS (with watercolor portrait imgs)
-        if (!Array.isArray(parsed.orders)) {
-          parsed.orders = [];
-        } else {
-          parsed.orders = parsed.orders.filter(o => o && Array.isArray(o.wants) && o.wants.length > 0).map(o => {
-            const rawName = (o.customer && o.customer.name) || '';
-            const mappedName = LEGACY_CUSTOMER_NAME_MAP[rawName] || rawName;
-            const matchedCust = CUSTOMERS.find(c => c.name === mappedName) ||
-              CUSTOMERS.find(c => o.customer && c.emoji === o.customer.emoji) ||
-              CUSTOMERS[0];
-            return { ...o, customer: matchedCust };
-          });
-        }
-        return parsed;
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(SAVE_KEY);
-          if (raw) {
-            return migrateState(JSON.parse(raw));
-          }
-        } catch (e) {}
-        return createInitialState();
-      }
-
-      function saveState() {
-        try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
-      }
 
       function markUserActive() {
         lastInteractAt = Date.now();
@@ -6142,10 +6233,10 @@
         document.getElementById('btn-close-profile').addEventListener('click', () => document.getElementById('profile-modal').classList.add('hidden'));
         document.getElementById('btn-close-profile-2').addEventListener('click', () => document.getElementById('profile-modal').classList.add('hidden'));
 
-        // Export / Import Save Code
+        // Export / Import Save Code (Slim, Cross-Version Compatible)
         document.getElementById('btn-export-code').addEventListener('click', () => {
           try {
-            const json = JSON.stringify(state);
+            const json = serializeStateForSave(state);
             const code = btoa(unescape(encodeURIComponent(json)));
             const input = document.getElementById('save-code-input');
             input.value = code;
@@ -6156,7 +6247,7 @@
               document.execCommand('copy');
             }
             SFX.coin();
-            showToast('📋 存檔碼已複製！可貼到備忘錄或其他裝置匯入');
+            showToast('📋 精簡存檔碼已複製！可貼到備忘錄或其他裝置匯入');
           } catch (err) {
             SFX.error();
             showToast('產生存檔碼失敗，請再試一次');
@@ -6165,8 +6256,8 @@
         document.getElementById('btn-import-code').addEventListener('click', () => {
           const rawCode = document.getElementById('save-code-input').value.trim();
           if (!rawCode) { SFX.error(); showToast('請先在下方欄位貼上存檔碼！'); return; }
+          let parsed = null;
           try {
-            let parsed = null;
             if (rawCode.startsWith('{')) {
               parsed = JSON.parse(rawCode);
             } else {
@@ -6175,22 +6266,52 @@
               const json = decodeURIComponent(escape(atob(cleaned + pad)));
               parsed = JSON.parse(json);
             }
+          } catch (decodeErr) {
+            SFX.error();
+            showToast('存檔碼解碼失敗，請確認有完整複製！');
+            return;
+          }
+          try {
             state = migrateState(parsed);
-            selectedIdx = null;
-            wandMode = false;
+            selectedCell = null;
             saveState();
-            applyTheme(state.activeTheme || 'classic');
+            applyTheme();
             renderAll();
             fitBoardToViewport();
             document.getElementById('profile-modal').classList.add('hidden');
             SFX.levelUp();
             fireConfetti();
             showToast('📥 存檔碼匯入成功！舊版與新版進度已完整還原！');
-          } catch (err) {
+          } catch (applyErr) {
             SFX.error();
-            showToast('存檔碼格式不正確，請確認有完整複製！');
+            showToast('存檔資料套用異常，請再試一次！');
           }
         });
+
+        // Flush save on iOS/Android app switch or close + restore from IndexedDB if localStorage was empty
+        window.addEventListener('pagehide', saveState);
+        window.addEventListener('beforeunload', saveState);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') saveState();
+        });
+        try {
+          if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+        } catch (e) {}
+        if (!loadedFromLocalStorage) {
+          idbRead((idbRaw) => {
+            if (!idbRaw) return;
+            try {
+              const restored = migrateState(JSON.parse(idbRaw));
+              if ((restored.stats && (restored.stats.merges > 0 || restored.stats.orders > 0)) || restored.completedStages > 0 || restored.level > 1) {
+                state = restored;
+                try { localStorage.setItem(SAVE_KEY, idbRaw); } catch (e) {}
+                applyTheme();
+                renderAll();
+                fitBoardToViewport();
+              }
+            } catch (e) {}
+          });
+        }
 
         let resetConfirm = false;
         document.getElementById('btn-reset-save').addEventListener('click', (e) => {
@@ -6204,7 +6325,7 @@
             }, 3500);
             return;
           }
-          try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+          try { localStorage.removeItem(SAVE_KEY); idbWrite(''); } catch (err) {}
           state = createInitialState();
           state.seenWelcome = true;
           selectedCell = null;
