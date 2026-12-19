@@ -10,7 +10,7 @@
     "standalone",
     "fullscreen"
   ],
-  "orientation": "portrait",
+  "orientation": "portrait-primary",
   "background_color": "#1e265c",
   "theme_color": "#1e265c",
   "icons": [
