@@ -1,11 +1,17 @@
-const CACHE_NAME = 'starlight-kitchen-pwa-v7';
+const CACHE_NAME = 'starlight-kitchen-pwa-v49';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
   );
-  self.skipWaiting();
+  // Wait for user confirmation via SKIP_WAITING message so active play isn't interrupted
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
