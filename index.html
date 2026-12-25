@@ -1062,6 +1062,36 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       overflow: hidden;
       flex-shrink: 0;
     }
+    @keyframes vipUrgentPulse {
+      0%, 100% { filter: brightness(1); transform: scale(1); }
+      50% { filter: brightness(1.18); transform: scale(1.03); }
+    }
+    .vip-badge-fill.is-urgent {
+      background: linear-gradient(90deg, #ff6b6b 0%, #f03e3e 100%) !important;
+      animation: vipUrgentPulse 0.75s ease-in-out infinite;
+    }
+    .vip-sec-urgent {
+      color: #e03131 !important;
+      font-weight: 900;
+      animation: vipUrgentPulse 0.75s ease-in-out infinite;
+    }
+    #vip-offscreen-pill {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 25;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff4d94 0%, #f59f00 100%);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      border: 1.5px solid #fff;
+      box-shadow: 0 3px 10px rgba(244, 63, 94, 0.5);
+      cursor: pointer;
+      white-space: nowrap;
+    }
     #orders-container {
       transform-origin: top left;
       -webkit-overflow-scrolling: touch;
@@ -2207,6 +2237,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           <button data-streak-tier="10" type="button" class="streak-node">10單</button>
         </div>
         <div id="orders-scale-wrap" class="relative z-10 mt-1 w-full overflow-hidden">
+          <button id="vip-offscreen-pill" type="button" class="hidden">👑 VIP</button>
           <div id="orders-container" class="flex gap-2 overflow-x-auto scroll-thin"></div>
         </div>
       </header>
@@ -2225,8 +2256,9 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       </div>
 
       <!-- MASSIVE 7x9 MERGE BOARD STAGE (Occupies 60%+ viewport height!) -->
-      <div id="board-stage">
+      <div id="board-stage" class="relative">
         <div id="board-grid"></div>
+        <button id="quest-claim-fab" type="button" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full gold-btn text-xs font-black shadow-xl border-2 border-white flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition animate-bounce"></button>
       </div>
 
       <!-- 5-SECOND UNDO SELL BAR (v21) -->
@@ -2868,7 +2900,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           <button id="btn-reset-save" type="button" class="flex-1 py-2 rounded-xl bg-rose-900/70 text-rose-100 text-xs font-bold border border-rose-400/50">重置遊戲進度</button>
           <button id="btn-close-profile-2" type="button" class="flex-1 py-2 rounded-xl gold-btn text-xs font-black">繼續烹飪</button>
         </div>
-        <div class="text-center text-[10px] text-indigo-300/80 font-bold tracking-wide -mt-1">星願城堡：魔法合併廚房 · <span id="app-version-label">v55</span></div>
+        <div class="text-center text-[10px] text-indigo-300/80 font-bold tracking-wide -mt-1">星願城堡：魔法合併廚房 · <span id="app-version-label">v58</span></div>
       </div>
     </div>
 
@@ -6095,7 +6127,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (state.orderStreakClaimed[tier]) return;
         if (st < tier) {
           SFX.tap();
-          const desc = tier === 3 ? '+120🪙' : tier === 6 ? '+220🪙 +6💎' : '+350🪙 +12💎 +1✂️';
+          const desc = tier === 3 ? '+120🪙' : tier === 6 ? '+220🪙 +6💎' : '+350🪙 +12💎 +1🔨';
           showToast(`🔥 累積完成 ${tier} 張訂單即可領取：${desc}`);
           return;
         }
@@ -7507,12 +7539,19 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           uid: 'ord_' + Date.now() + '_' + (nextOrderUid++),
           customer: cust, wants, coins: coinReward, stars: starReward, xp: xpReward,
           tier, tierLabel, effort: totalEffort, gemReward, favMatched,
-          isVip, vipUntil: isVip ? Date.now() + 95000 : 0
+          isVip, vipUntil: isVip ? Date.now() + 60000 : 0
         };
       }
 
       function ensureOrders() {
-        while (state.orders.length < MAX_ORDERS) state.orders.push(generateOrder());
+        while (state.orders.length < MAX_ORDERS) {
+          const newOrd = generateOrder();
+          state.orders.push(newOrd);
+          if (newOrd.isVip && typeof _appBooted !== 'undefined' && _appBooted) {
+            try { SFX.coin(); } catch (e) {}
+            showToast('👑 限時 VIP 訂單登場！60 秒內完成享 1.6× 金幣 +2💎');
+          }
+        }
       }
 
       function findMatchingPositionsForOrder(order) {
@@ -8814,14 +8853,21 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         ensureOrders();
         const wrap = document.getElementById('orders-container');
         wrap.innerHTML = '';
+        const nowSort = Date.now();
         const orderedList = state.orders
-          .map((ord, idx) => ({ ord, idx, ready: Boolean(findMatchingPositionsForOrder(ord)) }))
-          .sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0) || a.idx - b.idx);
+          .map((ord, idx) => ({
+            ord, idx,
+            ready: Boolean(findMatchingPositionsForOrder(ord)),
+            vipLive: Boolean(ord.isVip && nowSort < ord.vipUntil)
+          }))
+          .sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0) || (b.vipLive ? 1 : 0) - (a.vipLive ? 1 : 0) || a.idx - b.idx);
         orderedList.forEach(({ ord, ready }) => {
           const card = document.createElement('div');
           const vipLive = ord.isVip && Date.now() < ord.vipUntil;
-          const vipPct = vipLive ? Math.max(0, Math.min(100, Math.round(((ord.vipUntil - Date.now()) / 95000) * 100))) : 0;
+          const vipPct = vipLive ? Math.max(0, Math.min(100, Math.round(((ord.vipUntil - Date.now()) / 60000) * 100))) : 0;
           const vipSec = vipLive ? Math.ceil((ord.vipUntil - Date.now()) / 1000) : 0;
+          const vipUrgent = vipLive && vipSec <= 30;
+          if (vipLive) card.dataset.vipUid = ord.uid;
           card.className = `rounded-2xl p-2 flex items-center gap-2 min-w-[235px] shrink-0 shadow-md border-2 transition ${
             ready
               ? 'bg-emerald-50/95 border-emerald-400 order-card-ready'
@@ -8833,12 +8879,11 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             const hasIt = state.board.some(c => c && !c.sealed && c.kind === w.kind && c.id === w.id) ||
               (w.kind === 'dish' && APPLIANCES.some(a => state.appliances[a.id].readyDishId === w.id));
             return `
-              <div class="relative flex flex-col items-center bg-white rounded-xl px-2 py-1 border ${hasIt ? 'border-emerald-400 bg-emerald-50' : 'border-amber-200'} min-w-[66px]">
-                <button data-info-kind="${w.kind}" data-info-id="${w.id}" type="button" title="查看合成與食譜來源" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-sky-500 text-white text-[10px] font-black flex items-center justify-center border border-white shadow">i</button>
-                <span class="order-want-icon">${renderIconHtml(w.kind === 'ingredient' && ITEM_IMG_MAP[w.id] ? { ...meta, img: ITEM_IMG_MAP[w.id] } : meta)}</span>
+              <button data-info-kind="${w.kind}" data-info-id="${w.id}" type="button" title="點擊查看合成與食譜來源" class="relative flex flex-col items-center bg-white rounded-xl px-2 py-1 border ${hasIt ? 'border-emerald-400 bg-emerald-50' : 'border-amber-200'} min-w-[66px] cursor-pointer active:scale-95 transition">
+                <span class="order-want-icon pointer-events-none">${renderIconHtml(w.kind === 'ingredient' && ITEM_IMG_MAP[w.id] ? { ...meta, img: ITEM_IMG_MAP[w.id] } : meta)}</span>
                 <span class="text-[10px] font-bold text-amber-950 leading-tight text-center mt-0.5">${meta.name}</span>
-                <span class="text-[9px] font-black ${hasIt ? 'text-emerald-600' : 'text-amber-700'}">${hasIt ? '1/1 ✓' : '0/1'}</span>
-              </div>
+                <span class="text-[9px] font-black ${hasIt ? 'text-emerald-600' : 'text-amber-700'} pointer-events-none">${hasIt ? '1/1 ✓' : '0/1'}</span>
+              </button>
             `;
           }).join('');
 
@@ -8857,7 +8902,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               <button data-swap="${ord.uid}" type="button" title="消耗 50 金幣換單" class="text-[10px] font-bold text-amber-700 hover:text-rose-600 leading-none mt-0.5">🔄50🪙</button>
             </div>
             <div class="flex flex-col gap-1 flex-1 min-w-0">
-              ${vipLive ? `<div class="flex items-center justify-between text-[9px] font-black text-pink-600"><span>👑 VIP 限時 1.6× +2💎</span><span data-vip-sec="${ord.uid}">${vipSec}s</span></div><div class="vip-badge-bar"><div class="vip-badge-fill" style="width:${vipPct}%"></div></div>` : ''}
+              ${vipLive ? `<div class="flex items-center justify-between text-[9px] font-black text-pink-600"><span>👑 VIP 限時 1.6× +2💎</span><span data-vip-sec="${ord.uid}" class="${vipUrgent ? 'vip-sec-urgent' : ''}">${vipSec}s</span></div><div class="vip-badge-bar"><div data-vip-bar="${ord.uid}" class="vip-badge-fill${vipUrgent ? ' is-urgent' : ''}" style="width:${vipPct}%"></div></div>` : ''}
               ${(ord.tierLabel || ord.favMatched) ? `<div class="flex items-center justify-between gap-1 text-[9px] font-black ${ord.tier === 'banquet' ? 'text-amber-700' : ord.tier === 'deluxe' ? 'text-purple-700' : 'text-orange-600'}"><span class="flex items-center gap-1">${ord.tierLabel ? `<span>${ord.tierLabel}</span>` : ''}${ord.favMatched ? `<span class="px-1 py-0.2 rounded bg-pink-100 text-pink-600 text-[8px] font-black">💖 偏愛</span>` : ''}</span>${ord.gemReward > 0 && ord.tierLabel ? `<span class="text-sky-600">+${ord.gemReward}💎</span>` : ''}</div>` : ''}
               ${isOrderFeatured(ord) ? `<div class="flex items-center justify-between"><span class="featured-badge">🌟 今日推薦 +50%🪙 心×2</span></div>` : ''}
               <div class="flex gap-1.5 items-stretch">${itemsHtml}</div>
@@ -8883,6 +8928,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           });
         });
         scheduleFitBoard();
+        syncVipOffscreenPill();
       }
 
       function renderAppliances() {
@@ -10078,11 +10124,112 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
       }
 
+      function getReadyStreakTiers() {
+        const st = state.orderStreak || 0;
+        const claimed = state.orderStreakClaimed || {};
+        return [3, 6, 10].filter(t => st >= t && !claimed[t]);
+      }
+
+      function syncVipOffscreenPill() {
+        const pill = document.getElementById('vip-offscreen-pill');
+        const wrap = document.getElementById('orders-container');
+        if (!pill || !wrap) return;
+        const nowP = Date.now();
+        const vipOrd = (state.orders || []).find(o => o.isVip && nowP < o.vipUntil);
+        if (!vipOrd) { pill.classList.add('hidden'); return; }
+        const card = wrap.querySelector(`[data-vip-uid="${vipOrd.uid}"]`);
+        if (!card) { pill.classList.add('hidden'); return; }
+        const cLeft = card.offsetLeft;
+        const cRight = cLeft + card.offsetWidth;
+        const vLeft = wrap.scrollLeft;
+        const vRight = vLeft + wrap.clientWidth;
+        const isOffscreen = (cRight < vLeft + 24) || (cLeft > vRight - 24);
+        if (!isOffscreen) { pill.classList.add('hidden'); return; }
+        const rem = Math.ceil((vipOrd.vipUntil - nowP) / 1000);
+        pill.textContent = `👑 ${rem}s`;
+        pill.dataset.targetUid = vipOrd.uid;
+        pill.classList.remove('hidden');
+      }
+
+      function renderQuestClaimFab() {
+        const fab = document.getElementById('quest-claim-fab');
+        if (!fab) return;
+        const readyQuests = (state.quests || []).filter(q => q && q.prog >= q.target);
+        const readyStreaks = getReadyStreakTiers();
+        const totalReady = readyQuests.length + readyStreaks.length;
+        if (totalReady === 0) {
+          fab.classList.add('hidden');
+          return;
+        }
+        if (totalReady === 1) {
+          if (readyStreaks.length === 1) {
+            fab.textContent = `🔥 領取衝刺 ${readyStreaks[0]} 單獎勵！`;
+          } else {
+            fab.textContent = `🎁 領取任務：${readyQuests[0].label}！`;
+          }
+        } else {
+          const tags = [];
+          if (readyQuests.length > 0) tags.push(`${readyQuests.length}任務`);
+          if (readyStreaks.length > 0) tags.push(`${readyStreaks.length}衝刺`);
+          fab.textContent = `🎁 一鍵領取全部 (${tags.join('＋')})`;
+        }
+        fab.classList.remove('hidden');
+      }
+
+      function claimAllReadyQuests() {
+        const readyQuests = (state.quests || []).filter(q => q && q.prog >= q.target);
+        const readyStreaks = getReadyStreakTiers();
+        if (readyQuests.length === 0 && readyStreaks.length === 0) return;
+
+        let totE = 0, totC = 0, totG = 0, gotHammer = 0;
+        readyQuests.forEach(q => {
+          if (q.rEnergy) { grantEnergy(q.rEnergy, '每日任務'); totE += q.rEnergy; }
+          if (q.rCoins) { state.coins += q.rCoins; totC += q.rCoins; }
+          if (q.rGems) { state.gems += q.rGems; totG += q.rGems; }
+          q.tier = (q.tier || 1) + 1;
+          q.prog = 0;
+          q.target = Math.round(q.target * 1.25) + 1;
+          q.rGems += 2;
+        });
+
+        if (!state.orderStreakClaimed) state.orderStreakClaimed = {};
+        let resetStreak = false;
+        readyStreaks.forEach(tier => {
+          state.orderStreakClaimed[tier] = true;
+          if (tier === 3) { state.coins += 120; totC += 120; }
+          else if (tier === 6) { state.coins += 220; state.gems += 6; totC += 220; totG += 6; }
+          else if (tier === 10) {
+            state.coins += 350; state.gems += 12; totC += 350; totG += 12;
+            if (!Array.isArray(state.tray)) state.tray = [];
+            state.tray.push({ kind: 'scissors' });
+            gotHammer += 1;
+            resetStreak = true;
+          }
+        });
+        if (resetStreak) {
+          state.orderStreak = 0;
+          state.orderStreakClaimed = {};
+        }
+
+        SFX.levelUp();
+        if (typeof fireConfetti === 'function') fireConfetti();
+        const parts = [];
+        if (totE > 0) parts.push(`+${totE}⚡`);
+        if (totC > 0) parts.push(`+${totC}🪙`);
+        if (totG > 0) parts.push(`+${totG}💎`);
+        if (gotHammer > 0) parts.push(`+${gotHammer}🔨`);
+        const totalCount = readyQuests.length + readyStreaks.length;
+        showToast(`🎁 已領取 ${totalCount} 項獎勵！${parts.join(' ')}${resetStreak ? '（衝刺已重置）' : ''}`);
+        saveState();
+        renderAll();
+      }
+
       function renderAll() {
         applyTheme();
         renderHeader();
         renderStreakBar();
         renderOrders();
+        renderQuestClaimFab();
         renderAppliances();
         renderBoard();
         renderInspector();
@@ -11051,14 +11198,27 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             renderBoard();
             if (selectedCell !== null) renderInspector();
           }
+          syncVipOffscreenPill();
           state.orders.forEach(ord => {
             if (ord.isVip) {
               const el = document.querySelector(`[data-vip-sec="${ord.uid}"]`);
+              const barEl = document.querySelector(`[data-vip-bar="${ord.uid}"]`);
               if (nowT >= ord.vipUntil) {
                 ord.isVip = false;
+                showToast('👑 VIP 限時加成已結束，已轉為一般訂單');
                 renderOrders();
-              } else if (el) {
-                el.textContent = Math.ceil((ord.vipUntil - nowT) / 1000) + 's';
+              } else {
+                const remSec = Math.ceil((ord.vipUntil - nowT) / 1000);
+                const pct = Math.max(0, Math.min(100, Math.round(((ord.vipUntil - nowT) / 60000) * 100)));
+                const urg = remSec <= 30;
+                if (el) {
+                  el.textContent = remSec + 's';
+                  el.classList.toggle('vip-sec-urgent', urg);
+                }
+                if (barEl) {
+                  barEl.style.width = pct + '%';
+                  barEl.classList.toggle('is-urgent', urg);
+                }
               }
             }
           });
@@ -11090,7 +11250,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v55';
+        const APP_VERSION = 'v58';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
@@ -11246,8 +11406,20 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           });
         }
 
+        const _ordersEl = document.getElementById('orders-container');
+        if (_ordersEl) _ordersEl.addEventListener('scroll', syncVipOffscreenPill, { passive: true });
+        const _vipPill = document.getElementById('vip-offscreen-pill');
+        if (_vipPill) _vipPill.addEventListener('click', () => {
+          const wrap = document.getElementById('orders-container');
+          const uid = _vipPill.dataset.targetUid;
+          const card = wrap && uid ? wrap.querySelector(`[data-vip-uid="${uid}"]`) : null;
+          if (wrap && card) wrap.scrollTo({ left: Math.max(0, card.offsetLeft - 4), behavior: 'smooth' });
+        });
+        const _qFab = document.getElementById('quest-claim-fab');
+        if (_qFab) _qFab.addEventListener('click', claimAllReadyQuests);
         window.addEventListener('resize', scheduleFitBoard);
         if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFitBoard);
+        window._appBooted = true;
         startLoop();
         if (typeof window._openWelcomeModal === 'function') window._openWelcomeModal(state.seenWelcome ? 'continue' : 'prologue');
       };
