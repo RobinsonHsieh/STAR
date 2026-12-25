@@ -11,8 +11,7 @@
     "fullscreen"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#151a45",
-  "theme_color": "#151a45",
+  "background_color": "#ebd7c0",
   "icons": [
     {
       "src": "./icon-192.png",
