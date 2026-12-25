@@ -993,8 +993,18 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
     @media (max-width: 560px) {
       html, body {
         background-color: #ebd7c0;
-        background-image: none;
+        background-image: linear-gradient(180deg, #273361 0px, #313e70 110px, #ebd7c0 160px, #ebd7c0 100%);
       }
+    }
+    #ios-status-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: linear-gradient(180deg, #1d274e 0%, #2a3768 100%);
+      z-index: 90;
+      pointer-events: none;
     }
 
     /* Full-bleed mobile app shell (zero white bars on iPhone & Android) */
@@ -1055,7 +1065,6 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
     #orders-container {
       transform-origin: top left;
       -webkit-overflow-scrolling: touch;
-      will-change: transform;
     }
     #kitchen-footer {
       height: calc(88px + env(safe-area-inset-bottom));
@@ -2143,6 +2152,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
   </style>
 </head>
 <body>
+  <div id="ios-status-backdrop" aria-hidden="true"></div>
   <div id="app-shell">
     <div id="theme-particles"></div>
     <!-- ==================== MAIN KITCHEN VIEW ==================== -->
@@ -2858,7 +2868,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           <button id="btn-reset-save" type="button" class="flex-1 py-2 rounded-xl bg-rose-900/70 text-rose-100 text-xs font-bold border border-rose-400/50">重置遊戲進度</button>
           <button id="btn-close-profile-2" type="button" class="flex-1 py-2 rounded-xl gold-btn text-xs font-black">繼續烹飪</button>
         </div>
-        <div class="text-center text-[10px] text-indigo-300/80 font-bold tracking-wide -mt-1">星願城堡：魔法合併廚房 · <span id="app-version-label">v54</span></div>
+        <div class="text-center text-[10px] text-indigo-300/80 font-bold tracking-wide -mt-1">星願城堡：魔法合併廚房 · <span id="app-version-label">v55</span></div>
       </div>
     </div>
 
@@ -8585,7 +8595,19 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       // 9. RENDERING
       // ============================================================
       let _fittingBoard = false;
-      function fitBoardToViewport() {
+      let _lastLayoutW = 0;
+      let _lastLayoutH = 0;
+      let _lastOrdersScale = 1;
+      let _lastDensity = 'normal';
+      let _fitTimer = null;
+      function scheduleFitBoard() {
+        if (_fitTimer) clearTimeout(_fitTimer);
+        _fitTimer = setTimeout(() => {
+          _fitTimer = null;
+          fitBoardToViewport(true);
+        }, 60);
+      }
+      function fitBoardToViewport(force = false) {
         if (_fittingBoard) return;
         _fittingBoard = true;
         try {
@@ -8603,44 +8625,49 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           const shellW = Math.round(shellRect.width) || shell.clientWidth || window.innerWidth;
           const vh = Math.round(shellRect.height) || shell.clientHeight || Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
 
-          if (shellW > 0 && vh > 0 && header && ordersWrap && ordersEl && footer) {
+          const dimChanged = force || Math.abs(shellW - _lastLayoutW) >= 6 || Math.abs(vh - _lastLayoutH) >= 6;
+          if (shellW > 0 && vh > 0 && header && ordersWrap && ordersEl && footer && dimChanged) {
+            _lastLayoutW = shellW;
+            _lastLayoutH = vh;
+
             // Ideal full-width 7x9 square-cell board height
             const idealCell = Math.max(24, Math.floor((shellW - 6 - 10 - (COLS - 1) * 2) / COLS));
             const idealBoardH = idealCell * ROWS + (ROWS - 1) * 2 + 16;
 
-            // Deterministic density tier based on baseline non-order chrome + actual iOS safe-area insets
+            // Measure natural order card height ONCE using offsetHeight (not affected by transform scale!)
             const hStyle = getComputedStyle(header);
             const fStyle = getComputedStyle(footer);
             const safeTop = Math.max(0, (parseFloat(hStyle.paddingTop) || 0) - 3);
             const safeBot = Math.max(0, (parseFloat(fStyle.paddingBottom) || 0) - 5);
-            const baselineOtherChrome = 212 + safeTop + safeBot;
-            const natOrdersH = Math.max(88, ordersEl.offsetHeight || 118);
-            const baselineAvailOrders = vh - baselineOtherChrome - idealBoardH;
+            const natOrdersH = Math.max(92, ordersEl.offsetHeight || 118);
 
-            let density = 'normal';
-            if (baselineAvailOrders >= natOrdersH + 22) {
-              density = 'spacious';
-            } else if (baselineAvailOrders < natOrdersH - 28) {
-              density = 'ultra';
-            } else if (baselineAvailOrders < natOrdersH - 2) {
-              density = 'compact';
-            }
+            // Hysteresis density tier to eliminate back-and-forth flipping
+            const baselineOtherChrome = 212 + safeTop + safeBot;
+            const baselineAvailOrders = vh - baselineOtherChrome - idealBoardH;
+            let density = _lastDensity;
+            if (baselineAvailOrders >= natOrdersH + 26) density = 'spacious';
+            else if (baselineAvailOrders < natOrdersH - 34) density = 'ultra';
+            else if (baselineAvailOrders < natOrdersH - 8) density = 'compact';
+            else if (baselineAvailOrders >= natOrdersH + 2 && _lastDensity !== 'spacious') density = 'normal';
+            _lastDensity = density;
             if (shell.dataset.layoutDensity !== density) {
               shell.dataset.layoutDensity = density;
             }
 
-            // Measure actual non-order chrome after density tier is set (loop-free)
-            const otherChromeH = (header.offsetHeight - ordersWrap.offsetHeight)
+            // Recompute available orders height strictly from viewport minus fixed non-order chrome
+            const topRowH = (document.getElementById('hud-top-row') ? document.getElementById('hud-top-row').offsetHeight : 34);
+            const streakH = (document.getElementById('streak-bar') ? document.getElementById('streak-bar').offsetHeight : 22);
+            const otherChromeH = (safeTop + 6 + topRowH + streakH + 10)
               + (appStrip ? appStrip.offsetHeight : 56)
               + footer.offsetHeight;
             const availOrdersH = vh - otherChromeH - idealBoardH - 2;
 
-            // Smoothly scale orders strip so 7x9 board maximizes across iPhone/Android/Desktop
             let rawScale = availOrdersH / natOrdersH;
-            let scale = Math.max(0.64, Math.min(1.08, rawScale));
-            scale = Math.round(scale * 1000) / 1000;
-            if (Math.abs(scale - 1) < 0.015) scale = 1;
+            let scale = Math.max(0.68, Math.min(1.04, rawScale));
+            scale = Math.round(scale * 20) / 20; // Snap to 0.05 steps for rock-solid stability
+            if (Math.abs(scale - 1) < 0.04) scale = 1;
 
+            _lastOrdersScale = scale;
             const scaledH = Math.ceil(natOrdersH * scale);
             ordersWrap.style.height = scaledH + 'px';
             if (scale === 1) {
@@ -8648,7 +8675,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               ordersEl.style.width = '100%';
             } else {
               ordersEl.style.transform = `scale(${scale})`;
-              ordersEl.style.width = `${(100 / scale).toFixed(3)}%`;
+              ordersEl.style.width = `${(100 / scale).toFixed(2)}%`;
             }
           }
 
@@ -8855,7 +8882,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             openItemSourceModal(btn.dataset.infoKind, btn.dataset.infoId);
           });
         });
-        fitBoardToViewport();
+        scheduleFitBoard();
       }
 
       function renderAppliances() {
@@ -9785,9 +9812,14 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (shell) shell.dataset.theme = th;
         if (window.innerWidth <= 560) {
           const bgMap = { classic: '#ebd7c0', sakura: '#f7dce6', aurora: '#d6ecfa', royal_gold: '#f4e4bd', midnight_magic: '#252957' };
+          const topMap = { classic: '#273361', sakura: '#5a3048', aurora: '#1f4466', royal_gold: '#4a3714', midnight_magic: '#171a3c' };
           const c = bgMap[th] || '#ebd7c0';
-          document.documentElement.style.backgroundColor = c;
+          const t = topMap[th] || '#273361';
+          document.documentElement.style.backgroundColor = t;
           document.body.style.backgroundColor = c;
+          document.body.style.backgroundImage = `linear-gradient(180deg, ${t} 0px, ${t} 90px, ${c} 150px, ${c} 100%)`;
+          const sb = document.getElementById('ios-status-backdrop');
+          if (sb) sb.style.background = `linear-gradient(180deg, ${t} 0%, ${t} 100%)`;
         }
         if (renderedParticleTheme === th) return;
         renderedParticleTheme = th;
@@ -11058,7 +11090,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v54';
+        const APP_VERSION = 'v55';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
@@ -11214,13 +11246,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           });
         }
 
-        window.addEventListener('resize', fitBoardToViewport);
-        if (window.visualViewport) window.visualViewport.addEventListener('resize', fitBoardToViewport);
-        const stageEl = document.getElementById('board-stage');
-        if (stageEl && typeof ResizeObserver === 'function') {
-          const ro = new ResizeObserver(() => fitBoardToViewport());
-          ro.observe(stageEl);
-        }
+        window.addEventListener('resize', scheduleFitBoard);
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFitBoard);
         startLoop();
         if (typeof window._openWelcomeModal === 'function') window._openWelcomeModal(state.seenWelcome ? 'continue' : 'prologue');
       };
