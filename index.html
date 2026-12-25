@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="星願城堡廚房" />
   <meta name="application-name" content="星願城堡廚房" />
-  <link id="pwa-icon-192" rel="icon" type="image/png" sizes="192x192" href="__PWA_ICON_192__" />
-  <link id="pwa-apple-icon" rel="apple-touch-icon" sizes="180x180" href="__PWA_APPLE_ICON_180__" />
-  <link id="pwa-manifest-link" rel="manifest" href="__PWA_MANIFEST_URI__" />
+  <link id="pwa-icon-192" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link id="pwa-manifest-link" rel="manifest" href="./manifest.json" />
   <title>星願城堡：魔法合併廚房 — 夢幻童話合併烹飪遊戲</title>
   <style id="offline-tw-css">
 /* === 100% OFFLINE EMBEDDED UTILITY CSS (replaces cdn.tailwindcss.com) === */
@@ -1027,6 +1027,19 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         right: 0;
         transform: none;
         max-width: 100%;
+      }
+    }
+    @media (display-mode: standalone) {
+      html, body {
+        height: 100vh;
+        height: 100lvh;
+        min-height: 100lvh;
+      }
+      #app-shell {
+        top: 0;
+        bottom: 0;
+        height: 100vh;
+        height: 100lvh;
       }
     }
     #scenic-header {
@@ -2845,7 +2858,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           <button id="btn-reset-save" type="button" class="flex-1 py-2 rounded-xl bg-rose-900/70 text-rose-100 text-xs font-bold border border-rose-400/50">重置遊戲進度</button>
           <button id="btn-close-profile-2" type="button" class="flex-1 py-2 rounded-xl gold-btn text-xs font-black">繼續烹飪</button>
         </div>
-        <div class="text-center text-[10px] text-indigo-300/80 font-bold tracking-wide -mt-1">星願城堡：魔法合併廚房 · <span id="app-version-label">v51</span></div>
+        <div class="text-center text-[10px] text-indigo-300/80 font-bold tracking-wide -mt-1">星願城堡：魔法合併廚房 · <span id="app-version-label">v52</span></div>
       </div>
     </div>
 
@@ -9546,6 +9559,12 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const th = state.activeTheme || 'classic';
         const shell = document.getElementById('app-shell');
         if (shell) shell.dataset.theme = th;
+        if (window.innerWidth <= 560) {
+          const bgMap = { classic: '#ebd7c0', sakura: '#f7dce6', aurora: '#d6ecfa', royal_gold: '#f4e4bd', midnight_magic: '#252957' };
+          const c = bgMap[th] || '#ebd7c0';
+          document.documentElement.style.backgroundColor = c;
+          document.body.style.backgroundColor = c;
+        }
         if (renderedParticleTheme === th) return;
         renderedParticleTheme = th;
         const pWrap = document.getElementById('theme-particles');
@@ -10815,7 +10834,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v51';
+        const APP_VERSION = 'v52';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 

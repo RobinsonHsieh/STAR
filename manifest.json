@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "display_override": [
-    "standalone",
-    "fullscreen"
+    "fullscreen",
+    "standalone"
   ],
   "orientation": "portrait-primary",
   "background_color": "#ebd7c0",
