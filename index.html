@@ -1079,6 +1079,14 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       0%, 100% { box-shadow: 0 4px 10px rgba(244, 63, 94, 0.16); border-color: rgba(244, 114, 182, 0.85); }
       50% { box-shadow: 0 0 18px rgba(244, 63, 94, 0.55), 0 0 6px rgba(251, 113, 133, 0.65); border-color: #ff4d4f; }
     }
+    @keyframes streakBagPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.55)); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 9px rgba(251, 191, 36, 0.95)); }
+    }
+    .streak-bag-tile { animation: streakBagPulse 1.5s ease-in-out infinite; cursor: pointer; }
+    .streak-bag-10 { background: radial-gradient(circle at 35% 30%, #fef3c7, #d97706 72%) !important; border: 2px solid #fde68a !important; }
+    .streak-bag-20 { background: radial-gradient(circle at 35% 30%, #e0f2fe, #6366f1 72%) !important; border: 2px solid #c7d2fe !important; }
+    .streak-bag-30 { background: radial-gradient(circle at 35% 30%, #fef08a, #db2777 78%) !important; border: 2px solid #fde047 !important; }
     .vip-card-urgent {
       animation: vipCardSlowPulse 1.8s ease-in-out infinite;
     }
@@ -2236,13 +2244,6 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         </div>
 
         <!-- Row 2: Large Clear Customer Order Cards (Floating on Scenic Banner!) -->
-        <div id="streak-bar" class="streak-bar">
-          <span id="streak-label" class="font-black text-amber-200 whitespace-nowrap">🔥 衝刺 0/10</span>
-          <div class="streak-track"><div id="streak-fill" class="streak-fill" style="width:0%"></div></div>
-          <button data-streak-tier="3" type="button" class="streak-node">3單</button>
-          <button data-streak-tier="6" type="button" class="streak-node">6單</button>
-          <button data-streak-tier="10" type="button" class="streak-node">10單</button>
-        </div>
         <div id="orders-scale-wrap" class="relative z-10 mt-1 w-full overflow-hidden">
           <button id="vip-offscreen-pill" type="button" class="hidden">👑 VIP</button>
           <div id="orders-container" class="flex gap-2 overflow-x-auto scroll-thin"></div>
@@ -2462,7 +2463,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
                 <span>⚡ 魔導散熱核心（全局生產器）</span>
                 <span id="gen-core-lv-badge" class="px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-200 text-[9px] font-black">Lv.0/5</span>
               </div>
-              <p id="gen-core-desc" class="text-[10px] text-indigo-100 leading-snug mt-0.5">每升 1 級：所有生產器冷卻 -2 秒、充能上限 +2 次（目前 12 次・冷卻 90s）。</p>
+              <p id="gen-core-desc" class="text-[10px] text-indigo-100 leading-snug mt-0.5">每升 1 級：所有生產器冷卻 -3 秒、充能上限 +2 次（目前 12 次・冷卻 60s）。</p>
             </div>
           </div>
           <button id="btn-buy-gen-core" type="button" class="px-2.5 py-2 rounded-xl gold-btn text-[10px] font-black shrink-0 text-center leading-tight">10,000🪙<br>+500💎</button>
@@ -2482,17 +2483,17 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             <button id="shop-energy-50" type="button" class="p-2 rounded-xl bg-[#12163b] border border-sky-400/50 flex flex-col items-center gap-0.5 text-center active:scale-95 transition">
               <span class="text-xl">⚡</span>
               <span class="text-[11px] font-black text-sky-200">+50 體力</span>
-              <span class="mt-0.5 px-2.5 py-0.5 rounded-full rose-btn text-[10px] font-black">💎 150</span>
+              <span class="mt-0.5 px-2.5 py-0.5 rounded-full rose-btn text-[10px] font-black">💎 50</span>
             </button>
             <button id="shop-energy-120" type="button" class="p-2 rounded-xl bg-[#12163b] border border-emerald-400/50 flex flex-col items-center gap-0.5 text-center active:scale-95 transition">
               <span class="text-xl">⚡✨</span>
               <span class="text-[11px] font-black text-emerald-200">+100 體力</span>
-              <span class="mt-0.5 px-2.5 py-0.5 rounded-full rose-btn text-[10px] font-black">💎 300</span>
+              <span class="mt-0.5 px-2.5 py-0.5 rounded-full rose-btn text-[10px] font-black">💎 90</span>
             </button>
             <button id="shop-energy-inf" type="button" class="p-2 rounded-xl bg-[#12163b] border border-amber-400/60 flex flex-col items-center gap-0.5 text-center active:scale-95 transition">
               <span class="text-xl">🔥</span>
-              <span class="text-[11px] font-black text-amber-200">3分無限⚡</span>
-              <span class="mt-0.5 px-2.5 py-0.5 rounded-full gold-btn text-[10px] font-black">💎 550</span>
+              <span class="text-[11px] font-black text-amber-200">45秒無限⚡</span>
+              <span class="mt-0.5 px-2.5 py-0.5 rounded-full gold-btn text-[10px] font-black">💎 50</span>
             </button>
           </div>
         </div>
@@ -2504,19 +2505,19 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               <span class="text-2xl">🪄</span>
               <span class="text-[11px] font-black text-purple-200">魔法棒 ×1</span>
               <span class="text-[9px] text-indigo-200">Lv.1~4直升Lv.5</span>
-              <span class="mt-0.5 px-2.5 py-0.5 rounded-full rose-btn text-[10px] font-black">💎 350</span>
+              <span class="mt-0.5 px-2.5 py-0.5 rounded-full rose-btn text-[10px] font-black">💎 150</span>
             </button>
             <button id="shop-buy-wand-3" type="button" class="p-2 rounded-xl bg-[#12163b] border border-pink-400/60 flex flex-col items-center gap-1 text-center active:scale-95 transition">
               <span class="text-2xl">🪄✨</span>
               <span class="text-[11px] font-black text-amber-200">魔法棒 ×3</span>
-              <span class="text-[9px] text-emerald-300">現省 150💎</span>
-              <span class="mt-0.5 px-2.5 py-0.5 rounded-full gold-btn text-[10px] font-black">💎 900</span>
+              <span class="text-[9px] text-emerald-300">現省 60💎</span>
+              <span class="mt-0.5 px-2.5 py-0.5 rounded-full gold-btn text-[10px] font-black">💎 390</span>
             </button>
             <button id="shop-buy-scissors-1" type="button" class="p-2 rounded-xl bg-[#12163b] border border-teal-400/50 flex flex-col items-center gap-1 text-center active:scale-95 transition">
               <img src="data:image/jpeg;base64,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" alt="魔法鐵鎚" class="w-8 h-8 rounded-lg object-cover border border-teal-300/60 shadow" />
               <span class="text-[11px] font-black text-teal-200">魔法鐵鎚 ×1</span>
               <span class="text-[9px] text-indigo-200">1下敲破冰封</span>
-              <span class="mt-0.5 px-2.5 py-0.5 rounded-full emerald-btn text-[10px] font-black">💎 300</span>
+              <span class="mt-0.5 px-2.5 py-0.5 rounded-full emerald-btn text-[10px] font-black">💎 150</span>
             </button>
           </div>
           <p class="text-[10px] text-indigo-200/90 leading-snug">📖 道具使用說明：同類道具可拖曳堆疊（最多 5 個）。🪄 魔法棒：拖曳至食材，Lv.1～4 直升 Lv.5、Lv.5～6 升 +1 級。🔨 魔法鐵鎚：拖曳至冰封／封膜／木箱 1 下敲破領金幣、至驚喜氣泡敲破直接取得食材，或拆分 Lv.2～7 食材為 2 個低一階食材。</p>
@@ -5878,8 +5879,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       let lastMergeAt = 0;
       const ENERGY_REGEN_MS = 90000;
       const GEN_MAX_CHARGES = 12;
-      const GEN_COOL_MS = 90000;
-      const GEN_INSTANT_COOL_GEMS = 150;
+      const GEN_COOL_MS = 60000;
+      const GEN_INSTANT_COOL_GEMS = 50;
       const MAX_ORDERS = 5;
       const GEN_CORE_COSTS = [
         { coins: 10000, gems: 500 },
@@ -5892,7 +5893,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         return GEN_MAX_CHARGES + ((state && state.genCoreLv) || 0) * 2;
       }
       function getGenCoolMs() {
-        return Math.max(80000, GEN_COOL_MS - ((state && state.genCoreLv) || 0) * 2000);
+        return Math.max(45000, GEN_COOL_MS - ((state && state.genCoreLv) || 0) * 3000);
       }
       const DEW_TREE_TIERS = [
         { lv: 1, intervalMs: 60000, miracleGems: 5,  maxOffline: 1, upgradeCost: null },
@@ -5909,12 +5910,16 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         return getDewTreeTier().intervalMs;
       }
       function getBubbleGemCost(lv) {
-        if (lv <= 2) return 20;
-        if (lv === 3) return 40;
-        if (lv === 4) return 75;
-        if (lv === 5) return 120;
-        if (lv === 6) return 220;
-        return 380;
+        if (lv <= 2) return 5;
+        if (lv === 3) return 10;
+        if (lv === 4) return 20;
+        if (lv === 5) return 30;
+        if (lv === 6) return 55;
+        return 95;
+      }
+      function getBubbleSellCoins(lv) {
+        const table = [15, 30, 60, 120, 240, 480, 900];
+        return table[Math.max(0, Math.min(table.length - 1, (lv || 1) - 1))];
       }
       const CH7_BUBBLE_INTERVAL_MS = 60000;
       const CH7_BUBBLE_MAX = 5;
@@ -6145,22 +6150,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         renderAll();
       }
 
-      function renderStreakBar() {
-        const lbl = document.getElementById('streak-label');
-        const fill = document.getElementById('streak-fill');
-        if (!lbl || !fill) return;
-        const st = Math.min(10, state.orderStreak || 0);
-        const claimed = state.orderStreakClaimed || {};
-        lbl.textContent = `🔥 衝刺 ${st}/10`;
-        fill.style.width = `${Math.round((st / 10) * 100)}%`;
-        document.querySelectorAll('[data-streak-tier]').forEach(btn => {
-          const t = parseInt(btn.dataset.streakTier, 10);
-          const isClaimed = Boolean(claimed[t]);
-          const isReady = !isClaimed && st >= t;
-          btn.className = `streak-node${isClaimed ? ' claimed' : (isReady ? ' ready' : '')}`;
-          btn.textContent = isClaimed ? `${t}單✓` : (isReady ? `領${t}單!` : `${t}單`);
-        });
-      }
+      function renderStreakBar() { /* v64: replaced by on-board streak bags (10/20/30) */ }
 
       function claimStreakTier(tier) {
         const st = state.orderStreak || 0;
@@ -7230,9 +7220,15 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (cellItem.kind === 'crate') {
           return { emoji: '📦', img: PROP_IMG_MAP.crate, name: '魔法木箱', desc: '在旁合併即可免費震開，或花 15💎 直接敲碎獲得驚喜食材！', lv: null, sell: 0 };
         }
+        if (cellItem.kind === 'streakBag') {
+          const cfg = STREAK_BAG_TIERS[cellItem.tier] || STREAK_BAG_TIERS[10];
+          const rw = `+${cfg.coins}🪙${cfg.gems > 0 ? ` +${cfg.gems}💎` : ''}${cfg.hammer > 0 ? ' +1🔨' : ''}`;
+          return { emoji: cfg.emoji, img: '', badge: cfg.badge, name: `${cfg.name}（${cfg.badge}）`, desc: `點一下直接開啟領取：${rw}！`, lv: cfg.badge, sell: 0 };
+        }
         if (cellItem.kind === 'bubble') {
           const m = ITEM_MAP[cellItem.id];
-          return { emoji: m.emoji, img: ITEM_IMG_MAP[cellItem.id] || '', badge: '🫧', name: `驚喜氣泡：${m.name}`, desc: `持續存在（不消失）。花 ${cellItem.gemCost}💎 複製，或用 🔨魔法鐵鎚 敲破直接取得食材！`, lv: m.lv, sell: 0 };
+          const sc = getBubbleSellCoins(m.lv);
+          return { emoji: m.emoji, img: ITEM_IMG_MAP[cellItem.id] || '', badge: '🫧', name: `驚喜氣泡：${m.name}`, desc: `持續存在。可花 ${cellItem.gemCost}💎 複製、用 🔨鐵鎚 敲破拿食材，或直接賣出 +${sc}🪙！`, lv: m.lv, sell: sc };
         }
         if (cellItem.kind === 'generator') {
           const ch = CHAINS[cellItem.chainId];
@@ -7660,6 +7656,22 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         state.gems += orderGems;
         state.stats.orders += 1;
         state.orderStreak = (state.orderStreak || 0) + 1;
+        if (!state.orderStreakClaimed) state.orderStreakClaimed = {};
+        let streakToastSuffix = ` · 🔥衝刺 ${Math.min(30, state.orderStreak)}/30`;
+        if (state.orderStreak >= 10 && !state.orderStreakClaimed[10]) {
+          state.orderStreakClaimed[10] = true;
+          spawnStreakBag(10);
+        }
+        if (state.orderStreak >= 20 && !state.orderStreakClaimed[20]) {
+          state.orderStreakClaimed[20] = true;
+          spawnStreakBag(20);
+        }
+        if (state.orderStreak >= 30 && !state.orderStreakClaimed[30]) {
+          spawnStreakBag(30);
+          state.orderStreak = 0;
+          state.orderStreakClaimed = {};
+          streakToastSuffix = ' · 🔥衝刺 30/30 已滿輪重置！';
+        }
         addPiggyBank(25, 1);
         if (!state.stageProg) state.stageProg = { merges: 0, cooks: 0, serves: 0, vips: 0, unlocks: 0 };
         state.stageProg.serves = (state.stageProg.serves || 0) + 1;
@@ -7671,7 +7683,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         state.orders.splice(idx, 1, generateOrder(lastServedCustomerName));
         if (vipActive) { SFX.vipServe(); fireConfetti(); } else { SFX.serve(); }
         const quote = PRAISE_QUOTES[Math.floor(Math.random() * PRAISE_QUOTES.length)];
-        showToast(`${order.customer.emoji} ${order.customer.name}：「${quote}」`);
+        showToast(`${order.customer.emoji} ${order.customer.name}：「${quote}」${streakToastSuffix}`);
         if (btnEl) {
           const rect = btnEl.getBoundingClientRect();
           const gemTxt = orderGems > 0 ? ` +${orderGems}💎` : '';
@@ -8203,8 +8215,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (fromIdx === toIdx) return;
         const src = state.board[fromIdx];
         const dst = state.board[toIdx];
-        if (!src || src.sealed || src.kind === 'fog' || src.kind === 'crate' || src.kind === 'bubble') return;
-        if (dst && (dst.kind === 'fog' || dst.kind === 'crate' || (dst.kind === 'bubble' && src.kind !== 'scissors'))) return;
+        if (!src || src.sealed || src.kind === 'fog' || src.kind === 'crate' || src.kind === 'bubble' || src.kind === 'streakBag') return;
+        if (dst && (dst.kind === 'fog' || dst.kind === 'crate' || dst.kind === 'streakBag' || (dst.kind === 'bubble' && src.kind !== 'scissors'))) return;
 
         // Case -2: Merge two Dew drops (Lv.1 -> Lv.4)
         if (src.kind === 'dew' && dst && dst.kind === 'dew' && (src.lv || 1) === (dst.lv || 1) && (src.lv || 1) < 4) {
@@ -8763,6 +8775,11 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             useDewAt(fromIdx);
             return;
           }
+          if (item && item.kind === 'streakBag') {
+            lastTapCellIdx = -1;
+            openStreakBagAt(fromIdx, e.clientX, e.clientY);
+            return;
+          }
           if (isDoubleTap && item && item.kind === 'energyBottle') {
             lastTapCellIdx = -1;
             drinkEnergyBottleAt(fromIdx);
@@ -8880,7 +8897,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
 
             // Recompute available orders height strictly from viewport minus fixed non-order chrome
             const topRowH = (document.getElementById('hud-top-row') ? document.getElementById('hud-top-row').offsetHeight : 34);
-            const streakH = (document.getElementById('streak-bar') ? document.getElementById('streak-bar').offsetHeight : 22);
+            const streakH = 0;
             const otherChromeH = (safeTop + 6 + topRowH + streakH + 10)
               + (appStrip ? appStrip.offsetHeight : 56)
               + footer.offsetHeight;
@@ -9187,6 +9204,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               else if (item.kind === 'scissors') kindCls = 'scissors-tile';
               else if (item.kind === 'bubble') kindCls = 'bubble-tile';
               else if (item.kind === 'dewTree') kindCls = (!state.dewTreeNextAt || Date.now() >= state.dewTreeNextAt) ? 'dew-tree-tile dew-tree-ready' : 'dew-tree-tile';
+              else if (item.kind === 'streakBag') kindCls = `streak-bag-tile streak-bag-${item.tier || 10}`;
               else if (item.kind === 'dew') kindCls = 'dew-tile';
               else if (item.kind === 'energyBottle') kindCls = 'bottle-tile';
               else if (item.kind === 'ingredient' && !item.sealed && meta && meta.lv) kindCls = `ing-lv-${Math.min(5, Math.max(1, meta.lv))}`;
@@ -9217,6 +9235,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
                 badges += `<span class="lv-badge ${meta.lv === MAX_LV ? 'max-lv' : ''}">${meta.lv === MAX_LV ? 'MAX' : meta.lv}</span>`;
               } else if (item.kind === 'dish') {
                 badges += `<span class="lv-badge max-lv">★</span>`;
+              } else if (item.kind === 'streakBag') {
+                badges += `<span class="lv-badge max-lv" style="background:#d97706">${(STREAK_BAG_TIERS[item.tier] || STREAK_BAG_TIERS[10]).badge}</span>`;
               } else if (item.kind === 'wand') {
                 badges += (item.count && item.count > 1)
                   ? `<span class="lv-badge max-lv">×${item.count}</span>`
@@ -9282,7 +9302,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           btnGemUnlock.classList.remove('hidden');
         } else if (item.kind === 'bubble') {
           btnStore.classList.add('hidden');
-          btnSell.classList.add('hidden');
+          btnSell.textContent = `賣 +${meta.sell}🪙`;
+          btnSell.classList.remove('hidden');
           btnGemUnlock.textContent = `💎${item.gemCost} 複製`;
           btnGemUnlock.classList.remove('hidden');
         } else if (item.sealed && item.ice > 0) {
@@ -10115,7 +10136,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (coreDesc) {
           coreDesc.textContent = coreLv >= 5
             ? `已達最高等級！所有生產器充能 ${curMaxCh} 次・過熱冷卻 ${curCoolS} 秒。`
-            : `目前 ${curMaxCh} 次・冷卻 ${curCoolS}s → 下一級 ${curMaxCh + 2} 次・冷卻 ${Math.max(80, curCoolS - 2)}s（所有生產器生效）`;
+            : `目前 ${curMaxCh} 次・冷卻 ${curCoolS}s → 下一級 ${curMaxCh + 2} 次・冷卻 ${Math.max(45, curCoolS - 3)}s（所有生產器生效）`;
         }
         if (coreBtn) {
           if (coreLv >= 5) {
@@ -10338,10 +10359,59 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
       }
 
+      const STREAK_BAG_TIERS = {
+        10: { tier: 10, name: '銅光寶物袋', emoji: '🎁', coins: 350, gems: 0, hammer: 0, badge: '10單' },
+        20: { tier: 20, name: '星銀寶物袋', emoji: '🎀', coins: 650, gems: 15, hammer: 0, badge: '20單' },
+        30: { tier: 30, name: '皇家金寶袋', emoji: '👑', coins: 1200, gems: 30, hammer: 1, badge: '30單' }
+      };
+      function spawnStreakBag(tier) {
+        const cfg = STREAK_BAG_TIERS[tier];
+        if (!cfg) return;
+        const bagItem = { kind: 'streakBag', tier: cfg.tier, fresh: true };
+        const emptyIdx = state.board.findIndex((c, i) => !c && !isCellLockedByFog(i));
+        if (emptyIdx !== -1) {
+          state.board[emptyIdx] = bagItem;
+          SFX.levelUp();
+          showToast(`🎁 衝刺 ${tier} 單達標！棋盤出現「${cfg.name}」，點一下即可領取！`);
+        } else {
+          if (!Array.isArray(state.tray)) state.tray = [];
+          state.tray.push(bagItem);
+          SFX.levelUp();
+          showToast(`🎁 衝刺 ${tier} 單達標！棋盤已滿，「${cfg.name}」已放入獎勵托盤！`);
+        }
+      }
+      function openStreakBagAt(idx, clientX, clientY) {
+        const item = state.board[idx];
+        if (!item || item.kind !== 'streakBag') return;
+        const cfg = STREAK_BAG_TIERS[item.tier] || STREAK_BAG_TIERS[10];
+        state.board[idx] = null;
+        if (selectedCell === idx) selectedCell = null;
+        state.coins += cfg.coins;
+        if (cfg.gems > 0) state.gems += cfg.gems;
+        let hammerMsg = '';
+        if (cfg.hammer > 0) {
+          const empty = findNearestEmptyCell(idx);
+          if (empty !== -1) {
+            state.board[empty] = { kind: 'scissors', count: 1, fresh: true };
+            hammerMsg = ' +1🔨';
+          } else {
+            if (!Array.isArray(state.tray)) state.tray = [];
+            state.tray.push({ kind: 'scissors', count: 1 });
+            hammerMsg = ' +1🔨(入托盤)';
+          }
+        }
+        SFX.levelUp();
+        if (typeof fireConfetti === 'function') fireConfetti();
+        const rewardTxt = `+${cfg.coins}🪙${cfg.gems > 0 ? ` +${cfg.gems}💎` : ''}${hammerMsg}`;
+        if (typeof spawnFloatText === 'function' && clientX) {
+          spawnFloatText(clientX, clientY, `${cfg.emoji} ${rewardTxt}`, '#fde047');
+        }
+        showToast(`${cfg.emoji} 開啟${cfg.name}！獲得 ${rewardTxt}！`);
+        saveState();
+        renderAll();
+      }
       function getReadyStreakTiers() {
-        const st = state.orderStreak || 0;
-        const claimed = state.orderStreakClaimed || {};
-        return [3, 6, 10].filter(t => st >= t && !claimed[t]);
+        return [];
       }
 
       function syncVipOffscreenPill() {
@@ -10369,24 +10439,13 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const fab = document.getElementById('quest-claim-fab');
         if (!fab) return;
         const readyQuests = (state.quests || []).filter(q => q && q.prog >= q.target);
-        const readyStreaks = getReadyStreakTiers();
-        const totalReady = readyQuests.length + readyStreaks.length;
-        if (totalReady === 0) {
+        if (readyQuests.length === 0) {
           fab.classList.add('hidden');
           return;
         }
-        if (totalReady === 1) {
-          if (readyStreaks.length === 1) {
-            fab.textContent = `🔥 領取衝刺 ${readyStreaks[0]} 單獎勵！`;
-          } else {
-            fab.textContent = `🎁 領取任務：${readyQuests[0].label}！`;
-          }
-        } else {
-          const tags = [];
-          if (readyQuests.length > 0) tags.push(`${readyQuests.length}任務`);
-          if (readyStreaks.length > 0) tags.push(`${readyStreaks.length}衝刺`);
-          fab.textContent = `🎁 一鍵領取全部 (${tags.join('＋')})`;
-        }
+        fab.textContent = readyQuests.length === 1
+          ? `🎁 領取任務：${readyQuests[0].label}！`
+          : `🎁 一鍵領取任務 (${readyQuests.length})`;
         fab.classList.remove('hidden');
       }
 
@@ -10962,38 +11021,38 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
 
         // Magic Shop Energy Pack buttons (Non-Free, Gem-based!)
         document.getElementById('shop-energy-50').addEventListener('click', () => {
-          if (state.gems < 150) { SFX.error(); showToast('💎 寶石不足！需要 150💎'); return; }
-          state.gems -= 150;
+          if (state.gems < 50) { SFX.error(); showToast('💎 寶石不足！需要 50💎'); return; }
+          state.gems -= 50;
           const res = grantEnergy(50, '商店體力包');
           SFX.coin();
-          showToast(res.bottled > 0 ? `⚡ 花費 150💎 獲得 +50⚡（+${res.bottled}⚡ 已裝瓶存托盤）` : '⚡ 已花費 150💎 購買 +50 體力！');
+          showToast(res.bottled > 0 ? `⚡ 花費 50💎 獲得 +50⚡（+${res.bottled}⚡ 已裝瓶存托盤）` : '⚡ 已花費 50💎 購買 +50 體力！');
           saveState();
           renderAll();
         });
         document.getElementById('shop-energy-120').addEventListener('click', () => {
-          if (state.gems < 300) { SFX.error(); showToast('💎 寶石不足！需要 300💎'); return; }
-          state.gems -= 300;
+          if (state.gems < 90) { SFX.error(); showToast('💎 寶石不足！需要 90💎'); return; }
+          state.gems -= 90;
           const res = grantEnergy(100, '商店大體力包');
           SFX.levelUp();
-          showToast(res.bottled > 0 ? `⚡ 花費 300💎 獲得 +100⚡（+${res.bottled}⚡ 已裝 ${res.bottles} 瓶存托盤）` : '⚡ 已花費 300💎 購買 +100 體力！');
+          showToast(res.bottled > 0 ? `⚡ 花費 90💎 獲得 +100⚡（+${res.bottled}⚡ 已裝 ${res.bottles} 瓶存托盤）` : '⚡ 已花費 90💎 購買 +100 體力！');
           saveState();
           renderAll();
         });
         document.getElementById('shop-energy-inf').addEventListener('click', () => {
-          if (state.gems < 550) { SFX.error(); showToast('💎 寶石不足！需要 550💎'); return; }
-          state.gems -= 550;
+          if (state.gems < 50) { SFX.error(); showToast('💎 寶石不足！需要 50💎'); return; }
+          state.gems -= 50;
           const base = Math.max(Date.now(), state.infEnergyUntil || 0);
-          state.infEnergyUntil = base + 180000;
+          state.infEnergyUntil = base + 45000;
           SFX.vipServe();
           fireConfetti();
           startBgm();
-          showToast('🔥 啟動 3 分鐘無限體力狂熱！點擊產生器不扣體力！');
+          showToast('🔥 啟動 45 秒無限體力狂熱！點擊產生器不扣體力！');
           saveState();
           renderAll();
         });
         document.getElementById('shop-buy-wand-1').addEventListener('click', () => {
-          if (state.gems < 350) { SFX.error(); showToast('💎 寶石不足！需要 350💎'); return; }
-          state.gems -= 350;
+          if (state.gems < 150) { SFX.error(); showToast('💎 寶石不足！需要 150💎'); return; }
+          state.gems -= 150;
           state.tray.push({ kind: 'wand', count: 1 });
           SFX.levelUp();
           showToast('🪄 購買成功！1 支萬能魔法棒已放入🎁獎勵托盤！');
@@ -11002,8 +11061,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           renderVaultStatus();
         });
         document.getElementById('shop-buy-wand-3').addEventListener('click', () => {
-          if (state.gems < 900) { SFX.error(); showToast('💎 寶石不足！需要 900💎'); return; }
-          state.gems -= 900;
+          if (state.gems < 390) { SFX.error(); showToast('💎 寶石不足！需要 390💎'); return; }
+          state.gems -= 390;
           state.tray.push({ kind: 'wand', count: 3 });
           SFX.levelUp();
           fireConfetti();
@@ -11015,8 +11074,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const buyScisBtn = document.getElementById('shop-buy-scissors-1');
         if (buyScisBtn) {
           buyScisBtn.addEventListener('click', () => {
-            if (state.gems < 300) { SFX.error(); showToast('💎 寶石不足！需要 300💎'); return; }
-            state.gems -= 300;
+            if (state.gems < 150) { SFX.error(); showToast('💎 寶石不足！需要 150💎'); return; }
+            state.gems -= 150;
             state.tray.push({ kind: 'scissors', count: 1 });
             SFX.levelUp();
             showToast('🔨 購買成功！1 把魔法鐵鎚已放入🎁獎勵托盤！');
@@ -11517,7 +11576,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v61';
+        const APP_VERSION = 'v64';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
