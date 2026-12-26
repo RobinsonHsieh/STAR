@@ -2448,7 +2448,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
                 <span>🌳 星願露水樹（永久設施）</span>
                 <span id="dew-tree-lv-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[9px] font-black hidden">Lv.1/5</span>
               </div>
-              <p id="dew-tree-desc" class="text-[10px] text-teal-100 leading-snug mt-0.5">不耗體力，每 60 秒自動在相鄰空格吐出 1 顆星露滴！可升級縮短間隔、提高奇蹟星露寶石與離線累積上限（無體力）。</p>
+              <p id="dew-tree-desc" class="text-[10px] text-teal-100 leading-snug mt-0.5">不耗體力，每 60 秒自動在相鄰空格吐出 1 顆星露滴！可升級縮短間隔、提高奇蹟星露寶石／體力與離線累積上限。</p>
             </div>
           </div>
           <button id="btn-buy-dew-tree" type="button" class="px-2.5 py-2 rounded-xl gold-btn text-[10px] font-black shrink-0 text-center leading-tight">5,000🪙<br>+50💎</button>
@@ -2478,7 +2478,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         </div>
 
         <div class="bg-[#1b2358] rounded-2xl p-3 border border-sky-400/45 flex flex-col gap-2">
-          <div class="text-xs font-black text-sky-200">⚡ 鑽石體力補給（每 90 秒自然恢復 1⚡）</div>
+          <div class="text-xs font-black text-sky-200">⚡ 鑽石體力補給（每 15 秒自然恢復 1⚡）</div>
           <div class="grid grid-cols-3 gap-1.5">
             <button id="shop-energy-50" type="button" class="p-2 rounded-xl bg-[#12163b] border border-sky-400/50 flex flex-col items-center gap-0.5 text-center active:scale-95 transition">
               <span class="text-xl">⚡</span>
@@ -5877,7 +5877,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       let sourceHighlightTimer = null;
       let mergeCombo = 0;
       let lastMergeAt = 0;
-      const ENERGY_REGEN_MS = 90000;
+      const ENERGY_REGEN_MS = 15000;
       const GEN_MAX_CHARGES = 12;
       const GEN_COOL_MS = 60000;
       const GEN_INSTANT_COOL_GEMS = 50;
@@ -5896,11 +5896,11 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         return Math.max(45000, GEN_COOL_MS - ((state && state.genCoreLv) || 0) * 3000);
       }
       const DEW_TREE_TIERS = [
-        { lv: 1, intervalMs: 60000, miracleGems: 5,  maxOffline: 1, upgradeCost: null },
-        { lv: 2, intervalMs: 52000, miracleGems: 8,  maxOffline: 2, upgradeCost: { coins: 10000, gems: 500 } },
-        { lv: 3, intervalMs: 44000, miracleGems: 11, maxOffline: 3, upgradeCost: { coins: 20000, gems: 800 } },
-        { lv: 4, intervalMs: 37000, miracleGems: 15, maxOffline: 4, upgradeCost: { coins: 35000, gems: 1200 } },
-        { lv: 5, intervalMs: 30000, miracleGems: 20, maxOffline: 5, upgradeCost: { coins: 55000, gems: 1800 } }
+        { lv: 1, intervalMs: 60000, miracleGems: 5,  miracleEnergy: 15, maxOffline: 1, upgradeCost: null },
+        { lv: 2, intervalMs: 52000, miracleGems: 8,  miracleEnergy: 25, maxOffline: 2, upgradeCost: { coins: 10000, gems: 500 } },
+        { lv: 3, intervalMs: 44000, miracleGems: 11, miracleEnergy: 35, maxOffline: 3, upgradeCost: { coins: 20000, gems: 800 } },
+        { lv: 4, intervalMs: 37000, miracleGems: 15, miracleEnergy: 50, maxOffline: 4, upgradeCost: { coins: 35000, gems: 1200 } },
+        { lv: 5, intervalMs: 30000, miracleGems: 20, miracleEnergy: 70, maxOffline: 5, upgradeCost: { coins: 55000, gems: 1800 } }
       ];
       function getDewTreeTier() {
         const lv = Math.max(1, Math.min(5, (state && state.dewTreeLv) || 1));
@@ -5962,7 +5962,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         1: { name: '星露滴', emoji: '💧', desc: 'Lv.1・點擊開啟隨機 Lv.1 已解鎖食材；合併可升至 Lv.2 星光露珠' },
         2: { name: '星光露珠', emoji: '✨', desc: 'Lv.2・點擊開啟隨機 Lv.2 已解鎖食材；合併可升至 Lv.3 精靈露瓶' },
         3: { name: '精靈露瓶', emoji: '🫧', desc: 'Lv.3・點擊優先開出訂單需求 Lv.3 食材；合併可升至 Lv.4 奇蹟星露' },
-        4: { name: '奇蹟星露', emoji: '🌟', desc: 'Lv.4 滿階・點擊優先開出訂單 Lv.4 高階食材，並贈送寶石（隨露水樹等級提升）！' }
+        4: { name: '奇蹟星露', emoji: '🌟', desc: 'Lv.4 滿階・點擊優先開出訂單 Lv.4 高階食材，並贈送寶石與體力（隨露水樹等級提升）！' }
       };
 
       function grantEnergy(amount, sourceLabel = '') {
@@ -6068,10 +6068,14 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const ingMeta = ITEM_MAP[ingId];
         SFX.levelUp();
         if (lv >= 4) {
-          const bonusGems = getDewTreeTier().miracleGems;
+          const dt = getDewTreeTier();
+          const bonusGems = dt.miracleGems;
+          const bonusEnergy = dt.miracleEnergy || 15;
           state.gems += bonusGems;
+          const eRes = grantEnergy(bonusEnergy, '奇蹟星露');
           fireConfetti();
-          showToast(`🌟 開啟奇蹟星露！獲得「${ingMeta.name} (Lv.${ingMeta.lv})」+ ${bonusGems}💎！`);
+          const bottleTxt = eRes && eRes.bottled > 0 ? `（滿溢 +${eRes.bottled}⚡ 已裝瓶存托盤）` : '';
+          showToast(`🌟 開啟奇蹟星露！獲得「${ingMeta.name} (Lv.${ingMeta.lv})」+ ${bonusGems}💎 + ${bonusEnergy}⚡${bottleTxt}！`);
         } else {
           showToast(`${DEW_LEVELS[lv].emoji} 開啟${DEW_LEVELS[lv].name}！獲得「${ingMeta.name} (Lv.${ingMeta.lv})」！`);
         }
@@ -7222,7 +7226,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
         if (cellItem.kind === 'streakBag') {
           const cfg = STREAK_BAG_TIERS[cellItem.tier] || STREAK_BAG_TIERS[10];
-          const rw = `+${cfg.coins}🪙${cfg.gems > 0 ? ` +${cfg.gems}💎` : ''}${cfg.hammer > 0 ? ' +1🔨' : ''}`;
+          const rw = `+${cfg.coins}🪙${cfg.gems > 0 ? ` +${cfg.gems}💎` : ''}${cfg.energy > 0 ? ` +${cfg.energy}⚡` : ''}${cfg.hammer > 0 ? ' +1🔨' : ''}`;
           return { emoji: cfg.emoji, img: '', badge: cfg.badge, name: `${cfg.name}（${cfg.badge}）`, desc: `點一下直接開啟領取：${rw}！`, lv: cfg.badge, sell: 0 };
         }
         if (cellItem.kind === 'bubble') {
@@ -8145,7 +8149,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const cost = isFrenzy ? 0 : state.multiplier;
         if (state.energy < cost) {
           SFX.error();
-          showToast('⚡ 體力不足！每 90 秒自動恢復，或點上方 ⚡+ 到商店用鑽石購買！');
+          showToast('⚡ 體力不足！每 15 秒自動恢復，或點上方 ⚡+ 到商店用鑽石購買！');
           return;
         }
         if (cost > 0) {
@@ -10164,12 +10168,12 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
         if (dewDesc) {
           if (!state.dewTreeOwned) {
-            dewDesc.textContent = '不耗體力，每 60 秒自動吐出星露滴！可升級至 Lv.5（30s／奇蹟星露 +20💎／離線上限 5 顆，不贈送體力）。';
+            dewDesc.textContent = '不耗體力，每 60 秒自動吐出星露滴！可升級至 Lv.5（30s／奇蹟星露 +20💎 +70⚡／離線上限 5 顆）。';
           } else if (dtTier.lv >= 5) {
-            dewDesc.textContent = `已達最高等級！每 ${Math.round(dtTier.intervalMs / 1000)}s 產出 · 奇蹟星露 +${dtTier.miracleGems}💎 · 離線上限 ${dtTier.maxOffline} 顆（無體力）。`;
+            dewDesc.textContent = `已達最高等級！每 ${Math.round(dtTier.intervalMs / 1000)}s 產出 · 奇蹟星露 +${dtTier.miracleGems}💎 +${dtTier.miracleEnergy}⚡ · 離線上限 ${dtTier.maxOffline} 顆。`;
           } else {
             const nxt = DEW_TREE_TIERS[dtTier.lv];
-            dewDesc.textContent = `目前 ${Math.round(dtTier.intervalMs / 1000)}s・+${dtTier.miracleGems}💎・離線${dtTier.maxOffline}顆 → 下級 ${Math.round(nxt.intervalMs / 1000)}s・+${nxt.miracleGems}💎・離線${nxt.maxOffline}顆`;
+            dewDesc.textContent = `目前 ${Math.round(dtTier.intervalMs / 1000)}s・+${dtTier.miracleGems}💎+${dtTier.miracleEnergy}⚡・離線${dtTier.maxOffline}顆 → 下級 ${Math.round(nxt.intervalMs / 1000)}s・+${nxt.miracleGems}💎+${nxt.miracleEnergy}⚡・離線${nxt.maxOffline}顆`;
           }
         }
         if (dewBtn) {
@@ -10360,9 +10364,9 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       }
 
       const STREAK_BAG_TIERS = {
-        10: { tier: 10, name: '銅光寶物袋', emoji: '🎁', coins: 350, gems: 0, hammer: 0, badge: '10單' },
-        20: { tier: 20, name: '星銀寶物袋', emoji: '🎀', coins: 650, gems: 15, hammer: 0, badge: '20單' },
-        30: { tier: 30, name: '皇家金寶袋', emoji: '👑', coins: 1200, gems: 30, hammer: 1, badge: '30單' }
+        10: { tier: 10, name: '銅光寶物袋', emoji: '🎁', coins: 350, gems: 0, energy: 30, hammer: 0, badge: '10單' },
+        20: { tier: 20, name: '星銀寶物袋', emoji: '🎀', coins: 650, gems: 15, energy: 60, hammer: 0, badge: '20單' },
+        30: { tier: 30, name: '皇家金寶袋', emoji: '👑', coins: 1200, gems: 30, energy: 100, hammer: 1, badge: '30單' }
       };
       function spawnStreakBag(tier) {
         const cfg = STREAK_BAG_TIERS[tier];
@@ -10388,6 +10392,11 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (selectedCell === idx) selectedCell = null;
         state.coins += cfg.coins;
         if (cfg.gems > 0) state.gems += cfg.gems;
+        let energyMsg = '';
+        if (cfg.energy > 0) {
+          const eRes = grantEnergy(cfg.energy, cfg.name);
+          energyMsg = ` +${cfg.energy}⚡${eRes && eRes.bottled > 0 ? '(滿溢裝瓶)' : ''}`;
+        }
         let hammerMsg = '';
         if (cfg.hammer > 0) {
           const empty = findNearestEmptyCell(idx);
@@ -10402,7 +10411,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
         SFX.levelUp();
         if (typeof fireConfetti === 'function') fireConfetti();
-        const rewardTxt = `+${cfg.coins}🪙${cfg.gems > 0 ? ` +${cfg.gems}💎` : ''}${hammerMsg}`;
+        const rewardTxt = `+${cfg.coins}🪙${cfg.gems > 0 ? ` +${cfg.gems}💎` : ''}${energyMsg}${hammerMsg}`;
         if (typeof spawnFloatText === 'function' && clientX) {
           spawnFloatText(clientX, clientY, `${cfg.emoji} ${rewardTxt}`, '#fde047');
         }
@@ -10682,7 +10691,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               }
               SFX.levelUp();
               fireConfetti();
-              showToast(`🌳 星願露水樹升至 Lv.${nextTier.lv}！每 ${Math.round(nextTier.intervalMs / 1000)}s 產出，奇蹟星露 +${nextTier.miracleGems}💎，離線上限 ${nextTier.maxOffline} 顆！`);
+              showToast(`🌳 星願露水樹升至 Lv.${nextTier.lv}！每 ${Math.round(nextTier.intervalMs / 1000)}s 產出，奇蹟星露 +${nextTier.miracleGems}💎 +${nextTier.miracleEnergy}⚡，離線上限 ${nextTier.maxOffline} 顆！`);
               saveState();
               renderAll();
               return;
@@ -11576,7 +11585,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v65';
+        const APP_VERSION = 'v67';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
