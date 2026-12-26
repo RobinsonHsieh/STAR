@@ -2519,7 +2519,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               <span class="mt-0.5 px-2.5 py-0.5 rounded-full emerald-btn text-[10px] font-black">💎 300</span>
             </button>
           </div>
-          <p class="text-[10px] text-indigo-200/90">💡 鑽石亦可用於破除木箱（15💎）、冰封格（18💎）、雲霧（25~35💎）、產生器冷卻（5💎）與複製驚喜氣泡！</p>
+          <p class="text-[10px] text-indigo-200/90 leading-snug">📖 道具使用說明：同類道具可拖曳堆疊（最多 5 個）。🪄 魔法棒：拖曳至食材，Lv.1～4 直升 Lv.5、Lv.5～6 升 +1 級。🔨 魔法鐵鎚：拖曳至冰封／封膜／木箱 1 下敲破領金幣、至驚喜氣泡敲破直接取得食材，或拆分 Lv.2～7 食材為 2 個低一階食材。</p>
         </div>
 
         <div class="bg-[#1b2358] rounded-2xl p-3 border border-amber-400/45 flex flex-col gap-2">
@@ -7684,19 +7684,99 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       }
 
       const REFRESH_ORDER_COST = 50;
+      function getOrderSwapCost(ord) {
+        const reward = (ord && typeof ord.coins === 'number') ? ord.coins : 0;
+        return Math.max(REFRESH_ORDER_COST, Math.ceil(reward / 100) * 10);
+      }
+      const CUSTOMER_COMPLAINT_QUOTES = {
+        '星願公主': [
+          '哎呀，人家等這份甜點等得皇冠都歪了啦！',
+          '哼，今天沒有星光可可，本公主要去花園散心了～'
+        ],
+        '料理小鼠主廚': [
+          '吱吱！這可是我聞香找來的主廚特選耶！',
+          '居然沒做到？我的起司小鬍子都氣得翹起來囉！'
+        ],
+        '森林小精靈': [
+          '嗚哇，翅膀都拍累了，怎麼換掉我的果園點心啦！',
+          '好吧～我飛去下一朵花歇著，下次要記得幫我留一份喔！'
+        ],
+        '奇幻帽客': [
+          '喔呀呀！茶會還沒開始就把我的帽子戲法換走了？',
+          '真遺憾，懷錶才剛走到午茶時間呢！'
+        ],
+        '珊瑚人魚公主': [
+          '泡泡都白吹了啦，我好想吃陸地上的美味海鮮喔……',
+          '游這麼遠過來竟然沒點到，下次一定要補償我！'
+        ],
+        '星光旅人狐狸': [
+          '嘖嘖，風塵僕僕趕來，結果聞不到烤肉香啦！',
+          '我的尾巴都垂下來了，主廚下次手腳要快一點喔～'
+        ],
+        '玫瑰古堡王子': [
+          '真可惜，本想趁燭光還亮著享用這道佳餚的。',
+          '好吧，希望下次造訪時，主廚的廚房不會再讓玫瑰枯萎。'
+        ],
+        '冰雪女王': [
+          '……看來廚房今天不夠冷靜，我的心情都要結霜了。',
+          '也罷，下次若再讓我久候，我就把門把冰起來囉。'
+        ],
+        '皇家圖書館貓頭鷹': [
+          '咕咕！翻完整本食譜卻沒上菜，只好記進觀察筆記了。',
+          '真可惜，我剛讀完配餐禮儀的第三章節呢。'
+        ],
+        '神燈精靈': [
+          '哇塞，這可不是擦了神燈卻只給一口風喔！',
+          '好啦，看在你忙翻的份上，這次就先放你一馬！'
+        ],
+        '雲端小龍騎士': [
+          '吼嗚～我從雲端俯衝下來，居然撲了個空！',
+          '肚子餓得快噴小火星了啦，下次一定要讓我吃到！'
+        ],
+        '星願老國王': [
+          '咳咳，御膳房今日竟然讓朕空等一場？',
+          '罷了罷了，希望下次擺出的宴席能配得上皇室名號！'
+        ]
+      };
+      function showCustomerComplaint(customer, cost) {
+        if (!customer) return;
+        const lines = CUSTOMER_COMPLAINT_QUOTES[customer.name] || ['哎呀，怎麼把我點的菜換走了啦！'];
+        const line = lines[Math.floor(Math.random() * lines.length)];
+        document.querySelectorAll('.cust-quote-bubble').forEach(el => el.remove());
+        const b = document.createElement('div');
+        b.className = 'cust-quote-bubble';
+        b.style.top = 'max(142px, calc(env(safe-area-inset-top) + 132px))';
+        b.style.background = 'linear-gradient(135deg, rgba(88, 28, 55, 0.96), rgba(45, 22, 62, 0.96))';
+        b.style.border = '1.5px solid rgba(251, 113, 133, 0.85)';
+        b.style.maxWidth = '92vw';
+        b.style.display = 'flex';
+        b.style.alignItems = 'center';
+        b.style.gap = '8px';
+        b.style.padding = '7px 12px';
+        b.style.pointerEvents = 'none';
+        const avatarHtml = customer.img
+          ? `<img src="${customer.img}" alt="${customer.name}" style="width:28px;height:28px;border-radius:9999px;object-fit:cover;border:1.5px solid #fda4af;flex-shrink:0;" />`
+          : `<span style="font-size:20px;flex-shrink:0;">${customer.emoji || '💬'}</span>`;
+        b.innerHTML = `${avatarHtml}<div style="text-align:left;line-height:1.25;"><div style="font-size:10px;color:#fecdd3;font-weight:900;">${customer.name} 抱怨道 <span style="color:#fde68a;margin-left:4px;">-${cost}🪙</span></div><div style="font-size:11px;color:#fff;font-weight:700;">「${line}」</div></div>`;
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 2650);
+      }
       function refreshOrder(uid) {
         markUserActive();
         const idx = state.orders.findIndex(o => o.uid === uid);
         if (idx === -1) return;
-        if (state.coins < REFRESH_ORDER_COST) {
+        const targetOrd = state.orders[idx];
+        const swapCost = getOrderSwapCost(targetOrd);
+        if (state.coins < swapCost) {
           SFX.error();
-          showToast(`金幣不足！換單需要 ${REFRESH_ORDER_COST}🪙`);
+          showToast(`金幣不足！換單需要 ${swapCost}🪙`);
           return;
         }
-        state.coins -= REFRESH_ORDER_COST;
-        state.orders.splice(idx, 1, generateOrder());
+        const prevCustomer = targetOrd.customer;
+        state.coins -= swapCost;
+        state.orders.splice(idx, 1, generateOrder(prevCustomer ? prevCustomer.name : ''));
         SFX.tap();
-        showToast(`🔄 花費 ${REFRESH_ORDER_COST}🪙 已更換新顧客訂單！`);
+        showCustomerComplaint(prevCustomer, swapCost);
         saveState();
         renderHeader();
         renderOrders();
@@ -9004,7 +9084,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               </div>
               <span class="text-[10px] font-black text-amber-950 leading-tight text-center mt-1 whitespace-nowrap">${ord.customer.name}</span>
               <span class="text-[9px] font-black text-pink-600 leading-none mt-0.5">💖Lv.${getCustomerAffinityInfo(ord.customer.name).lv}${getCustomerAffinityInfo(ord.customer.name).tipBonus > 0 ? ` +${Math.round(getCustomerAffinityInfo(ord.customer.name).tipBonus * 100)}%` : ''}</span>
-              <button data-swap="${ord.uid}" type="button" title="消耗 50 金幣換單" class="text-[10px] font-bold text-amber-700 hover:text-rose-600 leading-none mt-0.5">🔄50🪙</button>
+              <button data-swap="${ord.uid}" type="button" title="消耗 ${getOrderSwapCost(ord)} 金幣換單（獎勵 1/10 無條件進位至十位，最低 50）" class="text-[10px] font-bold text-amber-700 hover:text-rose-600 leading-none mt-0.5">🔄${getOrderSwapCost(ord)}🪙</button>
             </div>
             <div class="flex flex-col gap-1 flex-1 min-w-0">
               ${vipLive ? `<div class="flex items-center justify-between text-[9px] font-black text-pink-600"><span>👑 VIP 限時 1.6× +2💎</span><span data-vip-sec="${ord.uid}" class="${vipUrgent ? 'vip-sec-urgent' : ''}">${vipSec}s</span></div><div class="vip-badge-bar"><div data-vip-bar="${ord.uid}" class="vip-badge-fill${vipUrgent ? ' is-urgent' : ''}" style="width:${vipPct}%"></div></div>` : ''}
@@ -11437,7 +11517,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v60';
+        const APP_VERSION = 'v61';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
