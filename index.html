@@ -10368,7 +10368,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const cfg = STREAK_BAG_TIERS[tier];
         if (!cfg) return;
         const bagItem = { kind: 'streakBag', tier: cfg.tier, fresh: true };
-        const emptyIdx = state.board.findIndex((c, i) => !c && !isCellLockedByFog(i));
+        const emptyIdx = findNearestEmptyCell(31);
         if (emptyIdx !== -1) {
           state.board[emptyIdx] = bagItem;
           SFX.levelUp();
@@ -11498,7 +11498,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               state.ch7BubbleNextAt = nowT + CH7_BUBBLE_INTERVAL_MS;
               const curBubbles = state.board.filter(c => c && c.kind === 'bubble').length;
               if (curBubbles < CH7_BUBBLE_MAX) {
-                const emptyIdx = state.board.findIndex((c, i) => !c && !isCellLockedByFog(i));
+                const emptyIdx = findNearestEmptyCell(31);
                 if (emptyIdx !== -1) {
                   const unlocked = Array.isArray(state.unlockedChains) && state.unlockedChains.length ? state.unlockedChains : ['bakery', 'fruit', 'dairy'];
                   const chId = unlocked[Math.floor(Math.random() * unlocked.length)];
@@ -11576,7 +11576,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v64';
+        const APP_VERSION = 'v65';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
