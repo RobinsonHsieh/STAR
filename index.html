@@ -5991,6 +5991,15 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (typeof parsed.bossProgress.dailyRewardDate !== 'string') parsed.bossProgress.dailyRewardDate = '';
         if (parsed.activeBoss && !parsed.activeBoss.victoryPending && (!parsed.activeBoss.endsAt || Date.now() >= parsed.activeBoss.endsAt)) parsed.activeBoss = null;
         if (!Array.isArray(parsed.tray)) parsed.tray = [];
+        // v83 save-repair migration: heal any legacy { kind: 'hammer' } from Boss rewards into { kind: 'scissors' }
+        const healItem = (it) => {
+          if (!it || typeof it !== 'object') return null;
+          if (it.kind === 'hammer') return { ...it, kind: 'scissors', count: it.count || 1 };
+          return it;
+        };
+        parsed.tray = parsed.tray.map(healItem).filter(Boolean);
+        if (Array.isArray(parsed.board)) parsed.board = parsed.board.map(healItem);
+        if (Array.isArray(parsed.storage)) parsed.storage = parsed.storage.map(healItem);
         if (Array.isArray(parsed.genVault) && parsed.genVault.length > 0 && Array.isArray(parsed.board)) {
           parsed.genVault.forEach(cid => {
             if (!CHAINS[cid]) return;
@@ -6682,8 +6691,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (vp.gems > 0) state.gems += vp.gems;
         const totalCoins = (vp.coins || 0) + (vp.agedBonusCoins || 0);
         if (totalCoins > 0) state.coins += totalCoins;
-        for (let i = 0; i < (vp.wands || 0); i++) state.tray.push({ kind: 'wand' });
-        for (let i = 0; i < (vp.hammers || 0); i++) state.tray.push({ kind: 'hammer' });
+        for (let i = 0; i < (vp.wands || 0); i++) state.tray.push({ kind: 'wand', count: 1 });
+        for (let i = 0; i < (vp.hammers || 0); i++) state.tray.push({ kind: 'scissors', count: 1 });
 
         state.activeBoss = null;
         SFX.vipServe();
@@ -8525,7 +8534,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           const wc = cellItem.count || 1;
           return { emoji: '🪄', img: PROP_IMG_MAP.wand, name: `萬能升級魔法棒${wc > 1 ? ` ×${wc}` : ''}`, desc: `Lv.1～4 食材直升 Lv.5！Lv.5～6 再升 +1 級（可破封膜）。可同類堆疊上限 ${PROP_MAX_STACK}。`, lv: wc > 1 ? `×${wc}` : '跳階', sell: 0 };
         }
-        if (cellItem.kind === 'scissors') {
+        if (cellItem.kind === 'scissors' || cellItem.kind === 'hammer') {
           const sc = cellItem.count || 1;
           return { emoji: '🔨', img: PROP_IMG_MAP.scissors || '', name: `魔法鐵鎚${sc > 1 ? ` ×${sc}` : ''}`, desc: `可同類堆疊上限 ${PROP_MAX_STACK}。拖曳到冰封／封膜上 1 下敲破＋領金幣！也可拆未封膜 Lv.2～7 食材。`, lv: sc > 1 ? `×${sc}` : '破冰', sell: 0 };
         }
@@ -10641,6 +10650,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               cellEl.innerHTML = `<img src="${PROP_IMG_MAP.crate}" alt="魔法木箱" class="crate-art-img" draggable="false" />`;
             } else {
               const meta = getItemMeta(item);
+              if (!meta) return;
               const tile = document.createElement('div');
               let kindCls = '';
               if (item.kind === 'generator') kindCls = 'generator-tile';
@@ -11283,37 +11293,6 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       }
 
       function renderBag() {
-        const genGrid = document.getElementById('gen-vault-grid');
-        if (genGrid) {
-          document.getElementById('bag-gen-count').textContent = state.genVault.length;
-          genGrid.innerHTML = '';
-          state.unlockedChains.forEach(cid => {
-            const ch = CHAINS[cid];
-            const inVault = state.genVault.includes(cid);
-            const onBoard = state.board.some(c => c && c.kind === 'generator' && c.chainId === cid);
-            const card = document.createElement('div');
-            card.className = `rounded-xl p-2 flex flex-col gap-1.5 border ${inVault ? 'bg-[#12163b] border-amber-300/70' : 'bg-[#12163b]/70 border-indigo-400/35'}`;
-            card.innerHTML = `
-              <div class="flex items-center gap-2 min-w-0">
-                ${GEN_IMG_MAP[cid] ? `<img src="${GEN_IMG_MAP[cid]}" alt="${ch.name}" class="vault-art-img shrink-0" draggable="false" />` : `<span class="text-xl leading-none shrink-0">${ch.genEmoji}</span>`}
-                <div class="text-[11px] font-black text-amber-100 leading-snug break-words flex-1 min-w-0">${ch.name}</div>
-              </div>
-              <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-indigo-400/20">
-                <span class="text-[9px] font-bold whitespace-nowrap ${inVault ? 'text-amber-300' : 'text-emerald-300'}">${inVault ? '已收納' : (onBoard ? '棋盤上' : '托盤中')}</span>
-                ${inVault
-                  ? `<button data-deploy-gen="${cid}" type="button" class="px-2.5 py-0.5 rounded-lg emerald-btn text-[10px] font-black shrink-0 whitespace-nowrap">取出</button>`
-                  : (onBoard ? `<button data-recall-gen="${cid}" type="button" class="px-2.5 py-0.5 rounded-lg bg-indigo-700 text-amber-100 border border-indigo-400/50 text-[10px] font-black shrink-0 whitespace-nowrap">收回</button>` : '')}
-              </div>
-            `;
-            genGrid.appendChild(card);
-          });
-          genGrid.querySelectorAll('[data-deploy-gen]').forEach(btn => {
-            btn.addEventListener('click', () => deployGeneratorFromVault(btn.dataset.deployGen));
-          });
-          genGrid.querySelectorAll('[data-recall-gen]').forEach(btn => {
-            btn.addEventListener('click', () => recallGeneratorToVault(btn.dataset.recallGen));
-          });
-        }
         document.getElementById('bag-tray-count').textContent = state.tray.length;
         const trayGrid = document.getElementById('tray-grid');
         trayGrid.innerHTML = '';
@@ -11322,6 +11301,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         } else {
           state.tray.forEach((it, idx) => {
             const meta = getItemMeta(it);
+            if (!meta) return;
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'min-h-[84px] rounded-xl bg-[#12163b] border border-pink-400/50 flex flex-col items-center justify-between gap-1 p-1.5 active:scale-95 transition';
@@ -11363,7 +11343,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           const card = document.createElement('div');
           if (it) {
             const meta = getItemMeta(it);
-            const wanted = isItemWantedByAnyOrder(it);
+            if (!meta) return;
+            const wanted = !isBossFeverActive() && isItemWantedByAnyOrder(it);
             const ageable = canItemAge(it);
             let statusLine = '';
             if (isAgingSlot) {
