@@ -6450,9 +6450,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           }
         }
         const luckyLv = (state.skills && state.skills.luckyDrop) || 0;
-        const critChance = Math.min(5, luckyLv) * 0.08;
-        const doubleChance = Math.max(0, Math.min(5, luckyLv - 5)) * 0.01;
-        let mergedPairs = 0, critHits = 0, doubleHits = 0;
+        const doubleChance = Math.max(0, Math.min(10, luckyLv)) * 0.01;
+        let mergedPairs = 0, doubleHits = 0;
         Object.keys(byId).forEach(id => {
           const indices = byId[id];
           const meta = ITEM_MAP[id];
@@ -6460,11 +6459,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           while (indices.length >= 2) {
             const idxA = indices.shift();
             const idxB = indices.shift();
-            let targetIdx = meta.lv;
-            if (critChance > 0 && targetIdx < chain.items.length - 1 && Math.random() < critChance) {
-              targetIdx++;
-              critHits++;
-            }
+            const targetIdx = meta.lv;
             const nextItem = chain.items[targetIdx];
             state.storage[idxA] = { kind: 'ingredient', id: nextItem.id };
             state.storage[idxB] = null;
@@ -6494,7 +6489,6 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
         SFX.merge(3);
         let msg = `✨ 袋內合併完成！共升級 ${mergedPairs} 對食材`;
-        if (critHits > 0) msg += `（暴擊 ${critHits} 次）`;
         if (doubleHits > 0) msg += `（🍀雙倍多掉 ${doubleHits} 個）`;
         showToast(msg + '！');
         saveState();
@@ -8966,13 +8960,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const chain = CHAINS[cell.chainId];
         let targetLvIdx = state.multiplier === 1 ? 0 : state.multiplier === 2 ? 1 : state.multiplier === 4 ? 2 : 3;
         const luckyLv = (state.skills && state.skills.luckyDrop) || 0;
-        const luckyChance = Math.min(5, luckyLv) * 0.08;
-        const doubleChance = Math.max(0, Math.min(5, luckyLv - 5)) * 0.01;
-        let crit = false;
-        if (luckyChance > 0 && targetLvIdx < MAX_LV - 1 && Math.random() < luckyChance) {
-          targetLvIdx += 1;
-          crit = true;
-        }
+        const doubleChance = Math.max(0, Math.min(10, luckyLv)) * 0.01;
         const iceCount = state.board.filter(c => c && c.sealed && c.ice > 0).length;
         const spawnFrozen = iceCount < 4 && Math.random() < 0.07;
         if (spawnFrozen && targetLvIdx < 4) {
@@ -11264,12 +11252,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               }
             },
             {
-              id: 'luckyDrop', icon: '🍀', name: '產生器暴擊產出',
-              desc: (l) => {
-                const critPct = Math.min(5, l) * 8;
-                const dblPct = Math.max(0, Math.min(5, l - 5));
-                return l < 5 ? `${critPct}% 掉高 1 級（Lv.6起解鎖雙倍產出）` : `${critPct}% 掉高 1 級＋${dblPct}% 雙倍同物`;
-              }
+              id: 'luckyDrop', icon: '🍀', name: '幸運雙倍產出',
+              desc: (l) => `${Math.max(0, Math.min(10, l))}% 機率多掉 1 個相同物品（每級 +1%，滿級 10%）`
             },
             {
               id: 'tipBonus', icon: '🪙', name: '皇室貴賓小費',
@@ -12714,7 +12698,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v74';
+        const APP_VERSION = 'v75';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
