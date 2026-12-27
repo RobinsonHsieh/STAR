@@ -2727,6 +2727,45 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
 
     
     <!-- 7-DAY CONSECUTIVE LOGIN CHECK-IN MODAL (v12) -->
+    <!-- v82 BOSS VICTORY CLAIM MODAL -->
+    <div id="boss-victory-modal" class="hidden fixed inset-0 flex items-center justify-center p-4 modal-scale" style="z-index:95; background:rgba(8,5,22,0.88); backdrop-filter:blur(4px); overscroll-behavior:contain;">
+      <div class="w-full rounded-3xl overflow-hidden shadow-2xl flex flex-col" style="max-width:380px; max-height:88dvh; background:linear-gradient(180deg,#2c1049 0%,#141134 100%); border:2.5px solid #fcd34d; box-shadow:0 0 36px rgba(251,191,36,0.35), 0 18px 42px rgba(0,0,0,0.75);">
+        <div style="padding:14px 16px 12px; text-align:center; background:linear-gradient(135deg,rgba(244,63,94,0.34) 0%,rgba(251,191,36,0.22) 100%); border-bottom:1.5px solid rgba(252,211,77,0.4);">
+          <div id="bv-chapter-badge" style="display:inline-block; padding:2px 10px; border-radius:999px; background:rgba(251,191,36,0.22); border:1px solid rgba(252,211,77,0.65); color:#fde68a; font-size:11px; font-weight:900; letter-spacing:0.5px;">第 1 章 魔王殿堂</div>
+          <h2 style="margin:6px 0 0; font-size:21px; font-weight:900; color:#fef08a; text-shadow:0 2px 10px rgba(245,158,11,0.65);">🏆 魔王討伐勝利！</h2>
+        </div>
+        <div style="padding:14px 16px 16px; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px;">
+            <div style="position:relative; display:inline-block;">
+              <img id="bv-boss-img" src="" alt="魔王頭像" style="width:84px; height:84px; border-radius:20px; object-fit:cover; border:3px solid #fcd34d; box-shadow:0 0 20px rgba(251,191,36,0.5);" draggable="false" />
+              <span style="position:absolute; bottom:-6px; right:-8px; padding:2px 8px; border-radius:999px; background:linear-gradient(135deg,#f59e0b,#ef4444); color:#fff; font-size:10px; font-weight:900; border:1.5px solid #fef08a; box-shadow:0 2px 8px rgba(0,0,0,0.45);">👑 已擊破</span>
+            </div>
+            <div id="bv-boss-name" style="font-size:16px; font-weight:900; color:#fde68a; margin-top:4px;"></div>
+            <div style="font-size:12px; font-weight:700; color:#fbcfe8;">被你的星願完美料理徹底征服！</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div style="padding:8px 10px; border-radius:14px; background:rgba(15,10,42,0.75); border:1px solid rgba(252,211,77,0.35); text-align:center;">
+              <div style="font-size:10px; font-weight:700; color:#c4b5fd;">⏱️ 通關耗時</div>
+              <div id="bv-elapsed" style="font-size:19px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums; margin-top:2px;">00:00</div>
+              <div id="bv-record-note" style="font-size:10px; font-weight:800; color:#fcd34d; margin-top:2px;"></div>
+            </div>
+            <div style="padding:8px 10px; border-radius:14px; background:rgba(15,10,42,0.75); border:1px solid rgba(244,114,182,0.35); text-align:center; display:flex; flex-direction:column; justify-content:center;">
+              <div style="font-size:10px; font-weight:700; color:#f9a8d4;">🎖️ 討伐成果</div>
+              <div id="bv-reward-type" style="font-size:13px; font-weight:900; color:#fde68a; margin-top:4px; line-height:1.3;"></div>
+            </div>
+          </div>
+
+          <div style="padding:10px 12px; border-radius:16px; background:rgba(15,10,42,0.7); border:1.5px solid rgba(252,211,77,0.4);">
+            <div style="font-size:11px; font-weight:900; color:#fde68a; margin-bottom:8px; text-align:center;">🎁 討伐戰利品</div>
+            <div id="bv-rewards-grid" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;"></div>
+          </div>
+
+          <button id="btn-boss-victory-claim" type="button" class="w-full py-3 rounded-2xl gold-btn font-black active:scale-95 transition animate-pulse" style="font-size:15px; letter-spacing:0.5px; box-shadow:0 6px 20px rgba(245,158,11,0.45);">🎁 領取獎勵並返回廚房</button>
+        </div>
+      </div>
+    </div>
+
     <!-- v73 BOSS HALL MODAL -->
     <div id="boss-hall-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 modal-scale" style="background:rgba(6,8,24,0.84); overscroll-behavior:contain;">
       <div class="w-full rounded-3xl overflow-hidden shadow-2xl flex flex-col" style="max-width:410px; max-height:86vh; max-height:86dvh; background:linear-gradient(180deg,#241852 0%,#12163b 100%); border:2px solid rgba(244,114,182,0.8);">
@@ -5950,7 +5989,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (!parsed.bossProgress.defeated || typeof parsed.bossProgress.defeated !== 'object') parsed.bossProgress.defeated = {};
         if (!parsed.bossProgress.bestTimeSec || typeof parsed.bossProgress.bestTimeSec !== 'object') parsed.bossProgress.bestTimeSec = {};
         if (typeof parsed.bossProgress.dailyRewardDate !== 'string') parsed.bossProgress.dailyRewardDate = '';
-        if (parsed.activeBoss && (!parsed.activeBoss.endsAt || Date.now() >= parsed.activeBoss.endsAt)) parsed.activeBoss = null;
+        if (parsed.activeBoss && !parsed.activeBoss.victoryPending && (!parsed.activeBoss.endsAt || Date.now() >= parsed.activeBoss.endsAt)) parsed.activeBoss = null;
         if (!Array.isArray(parsed.tray)) parsed.tray = [];
         if (Array.isArray(parsed.genVault) && parsed.genVault.length > 0 && Array.isArray(parsed.board)) {
           parsed.genVault.forEach(cid => {
@@ -6432,7 +6471,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         return Boolean(state && (state.completedStages || 0) >= ch * 6);
       }
       function isBossFeverActive() {
-        return Boolean(state && state.activeBoss && Date.now() < state.activeBoss.endsAt);
+        return Boolean(state && state.activeBoss && (state.activeBoss.victoryPending || Date.now() < state.activeBoss.endsAt));
       }
       function canClaimDailyBossReward() {
         const bp = ensureBossProgress();
@@ -6503,6 +6542,10 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           return;
         }
         const ab = state.activeBoss;
+        if (ab.victoryPending) {
+          openBossVictoryModal();
+          return;
+        }
         const cfg = CHAPTER_BOSSES.find(b => b.ch === ab.ch);
         const waveDishIds = ab.waves[ab.waveIdx] || [];
         const pseudoOrder = { wants: waveDishIds.map(id => ({ kind: 'dish', id })) };
@@ -6519,50 +6562,139 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           else if (m.source === 'board') state.board[m.index] = null;
           else if (m.source === 'appliance') state.appliances[m.appId].readyDishId = null;
         });
-        if (agedCnt > 0) {
-          state.coins += agedCnt * 120;
-        }
         ab.waveIdx += 1;
         if (ab.waveIdx < ab.totalWaves) {
+          if (agedCnt > 0) state.coins += agedCnt * 120;
           SFX.vipServe();
           showToast(`💥 擊退第 ${ab.waveIdx}/${ab.totalWaves} 波！${cfg.name}氣急敗壞地加點了下一波！`);
           saveState();
           renderAll();
           return;
         }
-        // VICTORY!
+        // v82 VICTORY: Freeze boss battle state & open claim modal before restoring normal stage
         const elapsedSec = Math.max(1, Math.round((Date.now() - ab.startedAt) / 1000));
         const bp = ensureBossProgress();
         const isFirstClear = !bp.defeated[ab.ch];
-        const prevBest = bp.bestTimeSec[ab.ch];
+        const prevBest = bp.bestTimeSec[ab.ch] || null;
         const isNewRecord = !prevBest || elapsedSec < prevBest;
-        if (isNewRecord) bp.bestTimeSec[ab.ch] = elapsedSec;
-        bp.defeated[ab.ch] = true;
-        state.activeBoss = null;
-
-        let rewardMsg = '';
+        const agedBonusCoins = agedCnt * 120;
+        let rewardType = 'practice';
+        let gems = 0, coins = 0, wands = 0, hammers = 0;
         if (isFirstClear) {
-          const rw = cfg.firstReward;
-          state.gems += rw.gems;
-          state.coins += rw.coins;
-          for (let i = 0; i < (rw.wands || 0); i++) state.tray.push({ kind: 'wand' });
-          for (let i = 0; i < (rw.hammers || 0); i++) state.tray.push({ kind: 'hammer' });
-          const toolParts = [];
-          if (rw.wands) toolParts.push(`🪄×${rw.wands}`);
-          if (rw.hammers) toolParts.push(`🔨×${rw.hammers}`);
-          rewardMsg = `首通大禮包 +${rw.gems}💎 +${rw.coins.toLocaleString()}🪙${toolParts.length ? ' ' + toolParts.join(' ') : ''}`;
+          rewardType = 'first';
+          gems = cfg.firstReward.gems || 0;
+          coins = cfg.firstReward.coins || 0;
+          wands = cfg.firstReward.wands || 0;
+          hammers = cfg.firstReward.hammers || 0;
         } else if (canClaimDailyBossReward()) {
-          bp.dailyRewardDate = getLocalDateKey(0);
-          const rw = cfg.dailyReward;
-          state.gems += rw.gems;
-          state.coins += rw.coins;
-          rewardMsg = `每日討伐獎勵 +${rw.gems}💎 +${rw.coins.toLocaleString()}🪙`;
-        } else {
-          rewardMsg = '今日討伐獎勵已領，成功刷新挑戰戰績';
+          rewardType = 'daily';
+          gems = cfg.dailyReward.gems || 0;
+          coins = cfg.dailyReward.coins || 0;
         }
+        ab.victoryPending = {
+          ch: ab.ch,
+          bossName: cfg.name,
+          elapsedSec,
+          prevBest,
+          isNewRecord,
+          rewardType,
+          gems,
+          coins,
+          wands,
+          hammers,
+          agedBonusCoins
+        };
         SFX.levelUp();
         fireConfetti();
-        showToast(`🏆 擊敗 ${cfg.name}（耗時 ${formatBossSec(elapsedSec)}${isNewRecord ? '・新紀錄！' : ''}）！${rewardMsg}！`);
+        saveState();
+        renderAll();
+        openBossVictoryModal();
+      }
+
+      function openBossVictoryModal() {
+        const modal = document.getElementById('boss-victory-modal');
+        const vp = state && state.activeBoss && state.activeBoss.victoryPending;
+        if (!modal || !vp) return;
+        const chBadge = document.getElementById('bv-chapter-badge');
+        const bossImg = document.getElementById('bv-boss-img');
+        const bossNameEl = document.getElementById('bv-boss-name');
+        const elapsedEl = document.getElementById('bv-elapsed');
+        const recNoteEl = document.getElementById('bv-record-note');
+        const typeEl = document.getElementById('bv-reward-type');
+        const gridEl = document.getElementById('bv-rewards-grid');
+        const claimBtn = document.getElementById('btn-boss-victory-claim');
+
+        if (chBadge) chBadge.textContent = `第 ${vp.ch} 章 魔王殿堂`;
+        if (bossImg) bossImg.src = BOSS_IMG_MAP[String(vp.ch)] || '';
+        if (bossNameEl) bossNameEl.textContent = `⚔️ ${vp.bossName}`;
+        if (elapsedEl) elapsedEl.textContent = formatBossSec(vp.elapsedSec);
+        if (recNoteEl) {
+          recNoteEl.textContent = vp.isNewRecord
+            ? '✨ NEW RECORD！'
+            : (vp.prevBest ? `最佳紀錄 ${formatBossSec(vp.prevBest)}` : '通關達成');
+          recNoteEl.style.color = vp.isNewRecord ? '#fde047' : '#a5b4fc';
+        }
+        if (typeEl) {
+          typeEl.textContent = vp.rewardType === 'first'
+            ? '🌟 首次通關大禮包'
+            : (vp.rewardType === 'daily' ? '🎁 今日討伐獎勵' : '⚔️ 榮譽刷榜挑戰');
+        }
+        if (gridEl) {
+          const cards = [];
+          const makeCard = (icon, val, label, borderCol) => `
+            <div style="min-width:86px; padding:8px 10px; border-radius:12px; background:rgba(30,22,68,0.92); border:1.5px solid ${borderCol}; text-align:center;">
+              <div style="font-size:18px; line-height:1.1;">${icon}</div>
+              <div style="font-size:13px; font-weight:900; color:#fef08a; margin-top:2px;">${val}</div>
+              <div style="font-size:10px; font-weight:700; color:#c7d2fe;">${label}</div>
+            </div>
+          `;
+          if (vp.gems > 0) cards.push(makeCard('💎', `+${vp.gems}`, '魔法鑽石', 'rgba(244,114,182,0.75)'));
+          const totalCoins = (vp.coins || 0) + (vp.agedBonusCoins || 0);
+          if (totalCoins > 0) cards.push(makeCard('🪙', `+${totalCoins.toLocaleString()}`, vp.agedBonusCoins > 0 ? '金幣（含熟成加成）' : '星願金幣', 'rgba(251,191,36,0.75)'));
+          if (vp.wands > 0) cards.push(makeCard('🪄', `×${vp.wands}`, '萬能升級棒', 'rgba(192,132,252,0.8)'));
+          if (vp.hammers > 0) cards.push(makeCard('🔨', `×${vp.hammers}`, '魔法鐵鎚', 'rgba(96,165,250,0.8)'));
+          if (cards.length > 0) {
+            gridEl.innerHTML = cards.join('');
+          } else {
+            gridEl.innerHTML = '<div style="font-size:12px; font-weight:700; color:#e0e7ff; text-align:center; line-height:1.5; padding:4px 6px;">今日討伐獎勵已領取，明日可再戰領獎！<br>本次通關紀錄已為你保存 ✨</div>';
+          }
+        }
+        if (claimBtn) {
+          const hasAnyReward = (vp.gems > 0 || vp.coins > 0 || vp.wands > 0 || vp.hammers > 0 || vp.agedBonusCoins > 0);
+          claimBtn.textContent = hasAnyReward ? '🎁 領取獎勵並返回廚房' : '🏆 確認戰績並返回廚房';
+        }
+        modal.classList.remove('hidden');
+      }
+
+      function claimBossVictoryAndRestore() {
+        const vp = state && state.activeBoss && state.activeBoss.victoryPending;
+        const modal = document.getElementById('boss-victory-modal');
+        if (modal) modal.classList.add('hidden');
+        if (!vp) {
+          if (state && state.activeBoss) { state.activeBoss = null; saveState(); renderAll(); }
+          return;
+        }
+        const bp = ensureBossProgress();
+        if (vp.isNewRecord) bp.bestTimeSec[vp.ch] = vp.elapsedSec;
+        bp.defeated[vp.ch] = true;
+        if (vp.rewardType === 'daily') bp.dailyRewardDate = getLocalDateKey(0);
+
+        if (vp.gems > 0) state.gems += vp.gems;
+        const totalCoins = (vp.coins || 0) + (vp.agedBonusCoins || 0);
+        if (totalCoins > 0) state.coins += totalCoins;
+        for (let i = 0; i < (vp.wands || 0); i++) state.tray.push({ kind: 'wand' });
+        for (let i = 0; i < (vp.hammers || 0); i++) state.tray.push({ kind: 'hammer' });
+
+        state.activeBoss = null;
+        SFX.vipServe();
+        fireConfetti();
+        const parts = [];
+        if (vp.gems > 0) parts.push(`+${vp.gems}💎`);
+        if (totalCoins > 0) parts.push(`+${totalCoins.toLocaleString()}🪙`);
+        if (vp.wands > 0) parts.push(`🪄×${vp.wands}`);
+        if (vp.hammers > 0) parts.push(`🔨×${vp.hammers}`);
+        showToast(parts.length ? `🎉 已領取 ${parts.join(' ')}，回到星願廚房！` : `🏆 已記錄討伐戰績，回到星願廚房！`);
+        if (bgmEnabled && bgmTimer) startBgm();
         saveState();
         renderAll();
       }
@@ -12957,7 +13089,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         mainTimer = setInterval(() => {
           tickAppliances();
           const nowT = Date.now();
-          if (state.activeBoss) {
+          if (state.activeBoss && !state.activeBoss.victoryPending) {
             if (nowT >= state.activeBoss.endsAt) {
               state.activeBoss = null;
               SFX.error();
@@ -13277,9 +13409,15 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (_qFab) _qFab.addEventListener('click', claimAllReadyQuests);
         window.addEventListener('resize', scheduleFitBoard);
         if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFitBoard);
+        const _bvClaimBtn = document.getElementById('btn-boss-victory-claim');
+        if (_bvClaimBtn) _bvClaimBtn.addEventListener('click', claimBossVictoryAndRestore);
         window._appBooted = true;
         startLoop();
-        if (typeof window._openWelcomeModal === 'function') window._openWelcomeModal(state.seenWelcome ? 'continue' : 'prologue');
+        if (state && state.activeBoss && state.activeBoss.victoryPending) {
+          openBossVictoryModal();
+        } else if (typeof window._openWelcomeModal === 'function') {
+          window._openWelcomeModal(state.seenWelcome ? 'continue' : 'prologue');
+        }
       };
     })();
   </script>
