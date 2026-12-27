@@ -2032,9 +2032,16 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       100% { transform: translate(-50%, -44px) scale(1.1); opacity: 0; }
     }
 
-    .scroll-thin::-webkit-scrollbar { width: 4px; height: 4px; }
-    .scroll-thin::-webkit-scrollbar-thumb { background: rgba(150, 110, 65, 0.4); border-radius: 999px; }
-    .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+    /* v74: Hide all scrollbars globally while preserving smooth touch/wheel scrolling */
+    *, *::before, *::after {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    *::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
 
     /* Sub-page overlay panel (Restaurant / Recipes / Vault / Bag) */
     .subpage-overlay {
@@ -2310,7 +2317,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
     <div id="subpage-shell" class="hidden subpage-overlay flex flex-col overflow-hidden">
       <!-- Subpage Top Bar -->
       <div id="subpage-topbar" class="shrink-0 bg-[#151a45] border-b border-amber-300/35 flex items-center justify-between gap-2">
-        <button id="btn-back-kitchen" type="button" class="px-3 py-1.5 rounded-xl gold-btn text-xs font-black shrink-0">⬅ 返回廚房</button>
+        <button id="btn-back-kitchen" type="button" class="px-3 py-1.5 rounded-xl gold-btn text-xs font-black shrink-0">⬅ 返回</button>
         <div class="flex items-center gap-1 overflow-x-auto scroll-thin">
           <button data-subtab="restaurant" type="button" class="subtab-btn px-2.5 py-1 rounded-lg text-xs font-black bg-[#242e6e] text-amber-100 border border-amber-300/30 shrink-0">🏰 60關卡</button>
           <button data-subtab="recipes" type="button" class="subtab-btn relative px-2.5 py-1 rounded-lg text-xs font-black bg-[#242e6e] text-amber-100 border border-amber-300/30 shrink-0">
@@ -2648,7 +2655,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           </button>
           <button id="btn-smart-hint" type="button" class="py-2.5 px-3 rounded-xl emerald-btn text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition">💡 智慧提示</button>
         </div>
-        <button id="btn-open-boss-hall" type="button" class="w-full mt-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#5a173d] via-[#3d1757] to-[#23194e] text-amber-100 border border-pink-400/70 text-xs font-black flex items-center justify-between gap-2 shadow-md active:scale-95 transition">
+        <button id="btn-open-boss-hall" type="button" class="w-full mt-2 py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-between gap-2 shadow-md active:scale-95 transition" style="background:linear-gradient(90deg,#6b1b47,#441b62,#23194e); color:#fef3c7; border:1.5px solid rgba(244,114,182,0.85);">
           <span class="flex items-center gap-1.5"><span>⚔️</span><span>魔王殿堂（3分鐘限時狂熱戰）</span></span>
           <span id="menu-boss-pill" class="px-2 py-0.5 rounded-full bg-indigo-950/80 text-indigo-200 border border-indigo-400/40 text-[10px] font-bold shrink-0">0/10</span>
         </button>
@@ -2673,25 +2680,28 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
 
     
     <!-- 7-DAY CONSECUTIVE LOGIN CHECK-IN MODAL (v12) -->
-    <!-- v71 BOSS HALL MODAL -->
-    <div id="boss-hall-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 modal-scale" style="overscroll-behavior:contain;">
-      <div class="w-full bg-gradient-to-b from-[#23174c] to-[#111538] border-2 border-pink-400/70 rounded-3xl overflow-hidden shadow-2xl flex flex-col" style="max-width:410px; max-height:86vh; max-height:86dvh;">
-        <div class="relative h-28 shrink-0 overflow-hidden border-b border-amber-300/35">
+    <!-- v73 BOSS HALL MODAL -->
+    <div id="boss-hall-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 modal-scale" style="background:rgba(6,8,24,0.84); overscroll-behavior:contain;">
+      <div class="w-full rounded-3xl overflow-hidden shadow-2xl flex flex-col" style="max-width:410px; max-height:86vh; max-height:86dvh; background:linear-gradient(180deg,#241852 0%,#12163b 100%); border:2px solid rgba(244,114,182,0.8);">
+        <div class="relative shrink-0 overflow-hidden" style="height:112px; border-bottom:1px solid rgba(252,211,77,0.4);">
           <img id="boss-hall-banner-img" src="" alt="魔王殿堂" class="w-full h-full object-cover" draggable="false" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#18133d] via-[#18133d]/50 to-transparent"></div>
-          <button id="btn-close-boss-hall" type="button" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-indigo-950/85 text-amber-200 font-black border border-amber-300/50">✕</button>
-          <div class="absolute bottom-2 left-3 right-3 flex items-end justify-between gap-2">
+          <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(18,14,48,0.25) 0%,rgba(18,14,48,0.88) 100%);"></div>
+          <button id="btn-close-boss-hall" type="button" aria-label="關閉魔王殿堂" class="font-black flex items-center justify-center shadow-lg active:scale-95 transition" style="position:absolute; top:10px; right:10px; z-index:20; width:34px; height:34px; border-radius:9999px; background:rgba(18,22,59,0.92); color:#fde68a; border:1.5px solid rgba(252,211,77,0.85); font-size:16px; line-height:1; cursor:pointer;">✕</button>
+          <div style="position:absolute; bottom:8px; left:12px; right:12px; z-index:10;" class="flex items-end justify-between gap-2">
             <div>
-              <h3 class="text-base font-black text-amber-200 drop-shadow">⚔️ 星願魔王殿堂</h3>
-              <p class="text-[10px] text-indigo-100 leading-tight">選打挑戰・不卡升章・限時 3 分鐘（狂熱烹飪×2）</p>
+              <h3 class="text-base font-black drop-shadow" style="color:#fde68a;">⚔️ 星願魔王殿堂</h3>
+              <p class="text-[10px] leading-tight" style="color:#e0e7ff;">選打挑戰・不卡升章・限時 3 分鐘（狂熱烹飪×2）</p>
             </div>
             <span id="boss-daily-status-pill" class="px-2 py-0.5 rounded-full emerald-btn text-[9px] font-black shrink-0">每日討伐可領</span>
           </div>
         </div>
-        <div class="px-3 pt-2 pb-1 text-[10px] text-indigo-200/95 leading-snug bg-[#15133b] border-b border-indigo-400/20">
-          戰前僅預告魔王偏好食材鏈，開打後隨機抽菜單！全破可重打刷新 <span class="text-amber-300 font-black">🏆 最佳秒數</span>，每日共用 1 次重刷獎勵。
+        <div class="px-3 py-2 text-[10px] leading-snug shrink-0" style="background:#171542; color:#e0e7ff; border-bottom:1px solid rgba(129,140,248,0.3);">
+          戰前僅預告魔王偏好食材鏈，開打後隨機抽菜單！全破可重打刷新 <span class="font-black" style="color:#fcd34d;">🏆 最佳秒數</span>，每日共用 1 次重刷獎勵。
         </div>
-        <div id="boss-hall-list" class="p-3 flex flex-col gap-2.5 overflow-y-auto flex-1 min-h-0" style="overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y;"></div>
+        <div id="boss-hall-list" class="p-3 flex flex-col gap-2.5 overflow-y-auto flex-1 min-h-0" style="background:#111538; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y;"></div>
+        <div class="p-2.5 shrink-0 flex justify-center" style="background:#171542; border-top:1px solid rgba(129,140,248,0.3);">
+          <button id="btn-close-boss-hall-bottom" type="button" class="w-full py-2 rounded-xl text-xs font-black active:scale-95 transition" style="background:#262f73; color:#fef3c7; border:1px solid rgba(252,211,77,0.5);">關閉</button>
+        </div>
       </div>
     </div>
 
@@ -6229,28 +6239,32 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             ? (dailyAvail ? `每日討伐：+${rw.gems}💎 +${rw.coins.toLocaleString()}🪙` : '今日討伐已領（可免費刷紀錄）')
             : `首通：+${rw.gems}💎 +${rw.coins.toLocaleString()}🪙${toolText}`;
           const card = document.createElement('div');
-          card.className = `rounded-2xl p-2.5 border flex items-center gap-2.5 ${
-            isFighting ? 'bg-gradient-to-r from-[#5a1639] to-[#2e154c] border-pink-400 shadow-lg'
-            : (unlocked ? (defeated ? 'bg-[#1a1f4d]/90 border-amber-300/45' : 'bg-gradient-to-r from-[#2c1a54] to-[#1a2257] border-pink-400/60') : 'bg-[#121536]/80 border-indigo-400/20 opacity-65')
-          }`;
-          const portraitHtml = `<img src="${BOSS_IMG_MAP[String(cfg.ch)]}" alt="${cfg.name}" class="w-14 h-14 rounded-xl object-cover border-2 ${defeated ? 'border-amber-300' : 'border-pink-400'} shrink-0" draggable="false" />`;
-          const bestHtml = bestSec ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 border border-amber-300/50 text-amber-200 text-[9px] font-black">🏆 ${formatBossSec(bestSec)}</span>` : '';
+          card.className = 'rounded-2xl p-2.5 flex items-center gap-2.5 shadow-md';
+          card.style.cssText = isFighting
+            ? 'background:linear-gradient(90deg,#5f173c,#311852); border:2px solid #f472b6;'
+            : (unlocked
+              ? (defeated
+                ? 'background:linear-gradient(90deg,#1e245c,#191e4a); border:1.5px solid rgba(252,211,77,0.55);'
+                : 'background:linear-gradient(90deg,#301b5e,#1c2460); border:1.5px solid rgba(244,114,182,0.7);')
+              : 'background:#161a40; border:1px solid rgba(129,140,248,0.28); opacity:0.78;');
+          const portraitHtml = `<img src="${BOSS_IMG_MAP[String(cfg.ch)]}" alt="${cfg.name}" class="w-14 h-14 rounded-xl object-cover shrink-0" style="border:2px solid ${defeated ? '#fcd34d' : '#f472b6'};" draggable="false" />`;
+          const bestHtml = bestSec ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black" style="background:rgba(251,191,36,0.2); border:1px solid rgba(252,211,77,0.55); color:#fde68a;">🏆 ${formatBossSec(bestSec)}</span>` : '';
           card.innerHTML = `
             ${portraitHtml}
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-black text-amber-100">${cfg.emoji} ${cfg.name}</span>
-                ${defeated ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 text-[8px] font-black">✓ 已擊敗</span>' : ''}
+                <span class="text-xs font-black" style="color:#fef3c7;">${cfg.emoji} ${cfg.name}</span>
+                ${defeated ? '<span class="px-1.5 py-0.5 rounded text-[8px] font-black" style="background:rgba(16,185,129,0.25); color:#6ee7b7; border:1px solid rgba(52,211,153,0.45);">✓ 已擊敗</span>' : ''}
                 ${bestHtml}
               </div>
-              <div class="text-[10px] text-indigo-200 leading-snug mt-0.5">${cfg.title}・${cfg.waveSizes.length} 波共 ${totalDishes} 道</div>
-              <div class="text-[9px] text-amber-200/90 leading-snug">偏好食材：${chainNames}</div>
-              <div class="text-[9px] font-black ${defeated ? 'text-indigo-200' : 'text-pink-300'} mt-0.5">${rwLabel}</div>
+              <div class="text-[10px] leading-snug mt-0.5" style="color:#e0e7ff;">${cfg.title}・${cfg.waveSizes.length} 波共 ${totalDishes} 道</div>
+              <div class="text-[10px] font-bold leading-snug mt-0.5" style="color:#fde68a;">偏好食材：${chainNames}</div>
+              <div class="text-[10px] font-black mt-0.5" style="color:${defeated ? '#cbd5e1' : '#f9a8d4'};">${rwLabel}</div>
             </div>
             <button type="button" data-boss-ch="${cfg.ch}" class="boss-fight-btn px-2.5 py-2 rounded-xl text-[10px] font-black shrink-0 whitespace-nowrap active:scale-95 transition ${
-              !unlocked ? 'bg-indigo-950 text-indigo-400 border border-indigo-500/30 cursor-not-allowed'
-              : (isFighting ? 'gold-btn animate-pulse' : (defeated ? 'bg-[#242e6e] text-amber-100 border border-amber-300/50' : 'emerald-btn shadow'))
-            }">${!unlocked ? `🔒 第${cfg.ch}章` : (isFighting ? '⚔️ 戰鬥中' : (defeated ? '🔄 重戰' : '🔥 挑戰'))}</button>
+              !unlocked ? 'cursor-not-allowed'
+              : (isFighting ? 'gold-btn animate-pulse' : (defeated ? '' : 'emerald-btn shadow'))
+            }" style="${!unlocked ? 'background:#1e1b4b; color:#94a3b8; border:1px solid rgba(129,140,248,0.35);' : (defeated && !isFighting ? 'background:#28347a; color:#fef3c7; border:1px solid rgba(252,211,77,0.6);' : '')}">${!unlocked ? `🔒 第${cfg.ch}章` : (isFighting ? '⚔️ 戰鬥中' : (defeated ? '🔄 重戰' : '🔥 挑戰'))}</button>
           `;
           const btn = card.querySelector('.boss-fight-btn');
           if (btn) {
@@ -11579,6 +11593,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             if (listEl) listEl.scrollTop = 0;
           });
           document.getElementById('btn-close-boss-hall').addEventListener('click', () => bossHallModal.classList.add('hidden'));
+          const closeBossBottom = document.getElementById('btn-close-boss-hall-bottom');
+          if (closeBossBottom) closeBossBottom.addEventListener('click', () => bossHallModal.classList.add('hidden'));
           bossHallModal.addEventListener('click', (e) => { if (e.target === bossHallModal) bossHallModal.classList.add('hidden'); });
         }
         document.getElementById('btn-open-checkin').addEventListener('click', () => {
@@ -12698,7 +12714,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v72';
+        const APP_VERSION = 'v74';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
