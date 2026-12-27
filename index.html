@@ -1754,6 +1754,61 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
     }
 
+    /* v80: Exclusive Boss Battle Atmosphere & Full-Width Order Panel */
+    @keyframes bossBoardAura {
+      0%, 100% { box-shadow: 0 0 14px rgba(244, 63, 94, 0.32), inset 0 0 10px rgba(168, 85, 247, 0.16); }
+      50% { box-shadow: 0 0 24px rgba(244, 63, 94, 0.55), inset 0 0 16px rgba(192, 132, 252, 0.28); }
+    }
+    @keyframes bossTimerUrgent {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(239, 68, 68, 0.65); }
+      50% { transform: scale(1.06); box-shadow: 0 0 22px rgba(251, 146, 60, 0.95); }
+    }
+    #app-shell.boss-battle-mode {
+      background-color: #170822 !important;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(190, 24, 93, 0.26), transparent 60%),
+        linear-gradient(rgba(244, 63, 94, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168, 85, 247, 0.10) 1px, transparent 1px) !important;
+    }
+    #app-shell.boss-battle-mode #scenic-header {
+      border-bottom-color: #f43f5e !important;
+      box-shadow: 0 4px 18px rgba(244, 63, 94, 0.38);
+    }
+    #app-shell.boss-battle-mode #board-grid {
+      border-color: #f43f5e !important;
+      animation: bossBoardAura 2.4s ease-in-out infinite;
+    }
+    #orders-container.boss-only-mode {
+      display: block !important;
+      overflow-x: visible !important;
+      width: 100% !important;
+    }
+    .boss-timer-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(24, 6, 40, 0.95) 0%, rgba(56, 10, 42, 0.95) 100%);
+      border: 2px solid rgba(251, 113, 133, 0.85);
+      color: #fff1f2;
+      font-size: 23px;
+      line-height: 1.08;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.6px;
+      text-shadow: 0 2px 8px rgba(244, 63, 94, 0.7);
+      box-shadow: 0 3px 12px rgba(244, 63, 94, 0.42);
+      white-space: nowrap;
+    }
+    .boss-timer-pill.boss-timer-urgent {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
+      border-color: #fde047 !important;
+      color: #fef08a !important;
+      animation: bossTimerUrgent 0.65s ease-in-out infinite;
+    }
+
     /* Unified SVG HUD Vector Icons */
     .hud-svg-icon {
       width: 14px;
@@ -3138,14 +3193,96 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         osc2.stop(now + dur + 0.03);
       }
 
+      let activeBgmBoss = false;
+      let activeBgmBossRush = false;
+
+      // v80: Exclusive Dramatic D-Minor Baroque Castle Boss Battle BGM (100% Offline Web Audio)
+      const BOSS_BGM = {
+        tempo: 168,
+        notes: [
+          [587.33, 146.83], [0, 146.83], [659.25, 220.00], [698.46, 146.83],
+          [880.00, 146.83], [698.46, 220.00], [659.25, 146.83], [587.33, 220.00],
+          [554.37, 110.00], [0, 110.00], [659.25, 164.81], [880.00, 110.00],
+          [932.33, 116.54], [880.00, 174.61], [698.46, 116.54], [659.25, 164.81],
+          [587.33, 146.83], [698.46, 146.83], [880.00, 220.00], [1174.66, 146.83],
+          [1046.50, 130.81], [932.33, 196.00], [880.00, 130.81], [698.46, 196.00],
+          [783.99, 196.00], [698.46, 146.83], [659.25, 164.81], [587.33, 146.83],
+          [554.37, 110.00], [659.25, 164.81], [880.00, 110.00], [0, 146.83]
+        ]
+      };
+
+      function playBossNote(mel, bass, rush) {
+        if (!bgmEnabled || isMuted) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        if (mel) {
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const filt = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          osc1.type = 'sawtooth';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(mel, now);
+          osc2.frequency.setValueAtTime(mel * 0.5, now);
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(rush ? 2500 : 1950, now);
+          filt.Q.value = 2.2;
+          const dur = rush ? 0.24 : 0.29;
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.028, now + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc1.connect(filt);
+          osc2.connect(filt);
+          filt.connect(g);
+          g.connect(ctx.destination);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + dur + 0.02);
+          osc2.stop(now + dur + 0.02);
+        }
+        if (bass) {
+          const bOsc = ctx.createOscillator();
+          const bFilt = ctx.createBiquadFilter();
+          const bg = ctx.createGain();
+          bOsc.type = 'square';
+          bOsc.frequency.setValueAtTime(bass, now);
+          bFilt.type = 'lowpass';
+          bFilt.frequency.setValueAtTime(520, now);
+          const bDur = rush ? 0.20 : 0.25;
+          bg.gain.setValueAtTime(0.0001, now);
+          bg.gain.linearRampToValueAtTime(0.024, now + 0.01);
+          bg.gain.exponentialRampToValueAtTime(0.0001, now + bDur);
+          bOsc.connect(bFilt);
+          bFilt.connect(bg);
+          bg.connect(ctx.destination);
+          bOsc.start(now);
+          bOsc.stop(now + bDur + 0.02);
+        }
+      }
+
       function startBgm() {
         if (!bgmEnabled) return;
+        const bossActive = typeof isBossFeverActive === 'function' && isBossFeverActive();
+        const bossRush = bossActive && state && state.activeBoss && (state.activeBoss.endsAt - Date.now()) <= 30000;
         const ch = Math.max(1, Math.min(10, typeof getCurrentChapter === 'function' ? getCurrentChapter() : 1));
         const frenzy = typeof state !== 'undefined' && state && Date.now() < (state.infEnergyUntil || 0);
-        if (bgmTimer && activeBgmChapter === ch && activeBgmFrenzy === frenzy) return;
+        if (bgmTimer && activeBgmBoss === bossActive && activeBgmBossRush === bossRush && activeBgmChapter === ch && activeBgmFrenzy === frenzy) return;
         stopBgm();
+        activeBgmBoss = bossActive;
+        activeBgmBossRush = bossRush;
         activeBgmChapter = ch;
         activeBgmFrenzy = frenzy;
+        if (bossActive) {
+          const stepMs = Math.round(BOSS_BGM.tempo / (bossRush ? 1.16 : 1));
+          bgmTimer = setInterval(() => {
+            if (!bgmEnabled || isMuted || document.hidden) return;
+            const [mel, bass] = BOSS_BGM.notes[bgmStep % BOSS_BGM.notes.length];
+            playBossNote(mel, bass, bossRush);
+            bgmStep++;
+          }, stepMs);
+          return;
+        }
         const track = CHAPTER_BGM[ch] || CHAPTER_BGM[1];
         const stepMs = Math.round(track.tempo / (frenzy ? 1.18 : 1));
         bgmTimer = setInterval(() => {
@@ -6346,7 +6483,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const hallModal = document.getElementById('boss-hall-modal');
         if (hallModal) hallModal.classList.add('hidden');
         SFX.levelUp();
-        showToast(`⚔️ ${cfg.name}降臨！3 分鐘狂熱烹飪加速啟動！`);
+        showToast(`⚔️ ${cfg.name}降臨！3 分鐘狂熱烹飪加速啟動！（魔王戰停用置物袋直交）`);
+        if (bgmEnabled) startBgm();
         saveState();
         renderAll();
       }
@@ -6355,6 +6493,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         state.activeBoss = null;
         SFX.tap();
         showToast('🏳️ 已放棄本次魔王挑戰，整理好備料後隨時可免費再戰！');
+        if (bgmEnabled && bgmTimer) startBgm();
         saveState();
         renderAll();
       }
@@ -6367,7 +6506,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const cfg = CHAPTER_BOSSES.find(b => b.ch === ab.ch);
         const waveDishIds = ab.waves[ab.waveIdx] || [];
         const pseudoOrder = { wants: waveDishIds.map(id => ({ kind: 'dish', id })) };
-        const matches = findMatchingPositionsForOrder(pseudoOrder);
+        const matches = findMatchingPositionsForOrder(pseudoOrder, { allowBag: false });
         if (!matches) {
           SFX.error();
           showToast('還缺少本波魔王指定的料理喔！點擊料理圖示可查看食譜');
@@ -6825,7 +6964,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         return dd.rewardGems;
       }
       function getStorageOrderMatchCount() {
-        if (!state || !Array.isArray(state.storage)) return 0;
+        if (!state || !Array.isArray(state.storage) || isBossFeverActive()) return 0;
         let cnt = 0;
         for (let i = 0; i < state.storage.length; i++) {
           if (state.storage[i] && isItemWantedByAnyOrder(state.storage[i])) cnt++;
@@ -8577,11 +8716,11 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
       }
 
-      function findMatchingPositionsForOrder(order) {
+      function findMatchingPositionsForOrder(order, opts = {}) {
         const usedStorage = new Set();
         const usedBoard = new Set();
         const usedApp = new Set();
-        const allowBag = canDirectDeliverFromBag();
+        const allowBag = opts.allowBag !== undefined ? Boolean(opts.allowBag) : (canDirectDeliverFromBag() && !isBossFeverActive());
         const matches = [];
         for (const w of order.wants) {
           let found = null;
@@ -9972,27 +10111,63 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
 
       function updateScenicBackdrop() {
         const s = state.completedStages;
+        const shell = document.getElementById('app-shell');
         const header = document.getElementById('scenic-header');
         const heroImg = document.getElementById('rest-hero-img');
         const sparkWrap = document.getElementById('scenic-sparkles');
+        const bossActive = typeof isBossFeverActive === 'function' && isBossFeverActive();
+
+        if (shell) shell.classList.toggle('boss-battle-mode', bossActive);
 
         const activeCh = activeSubpage === 'restaurant' ? state.viewingChapter : getCurrentChapter();
         const bg = getChapterScenicImage(activeCh, activeSubpage === 'restaurant' && restCompareBefore);
-        if (bgmEnabled && bgmTimer && activeBgmChapter !== getCurrentChapter()) startBgm();
+        if (bgmEnabled && bgmTimer && (activeBgmBoss !== bossActive || (!bossActive && activeBgmChapter !== getCurrentChapter()))) {
+          startBgm();
+        }
 
         if (header) {
-          header.style.backgroundImage = `url('${bg}')`;
-          // Subtle brightness/saturation glow-up with every stage!
-          const sat = Math.min(1.28, 0.94 + s * 0.015).toFixed(2);
-          header.style.filter = `saturate(${sat})`;
-          header.style.borderBottomColor = s >= 12 ? '#ffd86b' : s >= 3 ? '#e5b869' : '#d9b68c';
+          if (bossActive) {
+            header.style.backgroundImage = `linear-gradient(180deg, rgba(18, 5, 30, 0.45) 0%, rgba(44, 8, 42, 0.72) 100%), url('${BOSS_HALL_BANNER_IMG}')`;
+            header.style.backgroundSize = 'cover';
+            header.style.backgroundPosition = 'center';
+            header.style.filter = 'saturate(1.18) contrast(1.06)';
+            header.style.borderBottomColor = '#f43f5e';
+          } else {
+            header.style.backgroundImage = `url('${bg}')`;
+            header.style.backgroundSize = '';
+            header.style.backgroundPosition = '';
+            // Subtle brightness/saturation glow-up with every stage!
+            const sat = Math.min(1.28, 0.94 + s * 0.015).toFixed(2);
+            header.style.filter = `saturate(${sat})`;
+            header.style.borderBottomColor = s >= 12 ? '#ffd86b' : s >= 3 ? '#e5b869' : '#d9b68c';
+          }
         }
         if (heroImg && activeSubpage !== 'restaurant' && heroImg.src !== bg) {
           heroImg.src = bg;
         }
 
-        // Add floating fairytale sparkles/lanterns/fireworks that grow with every cleared stage!
+        // Add floating fairytale sparkles/lanterns/fireworks (or crimson/violet battle embers during Boss!)
         if (sparkWrap) {
+          const sparkMode = bossActive ? 'boss' : `stage_${s}`;
+          if (sparkWrap.dataset.sparkMode === sparkMode) return;
+          sparkWrap.dataset.sparkMode = sparkMode;
+          if (bossActive) {
+            const bossIcons = ['🔥', '⚡', '✦', '✨', '💥'];
+            sparkWrap.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+              const sp = document.createElement('span');
+              sp.className = 'scenic-sparkle';
+              sp.textContent = bossIcons[i % bossIcons.length];
+              sp.style.left = `${(i * 8.3 + 3) % 94}%`;
+              sp.style.top = `${14 + ((i * 23) % 66)}%`;
+              sp.style.fontSize = `${10 + (i % 3) * 3}px`;
+              sp.style.animationDelay = `${(i * 0.35).toFixed(2)}s`;
+              sp.style.animationDuration = `${(2.0 + (i % 3) * 0.5).toFixed(2)}s`;
+              sp.style.filter = 'drop-shadow(0 0 6px rgba(244,63,94,0.85))';
+              sparkWrap.appendChild(sp);
+            }
+            return;
+          }
           const count = Math.min(14, s);
           const icons = s >= 18 ? ['✨', '🎆', '🌟', '🏮', '👑'] : s >= 6 ? ['✨', '🌟', '🏮', '💫'] : ['✨', '🌟'];
           let html = '';
@@ -10127,46 +10302,59 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       function renderOrders() {
         ensureOrders();
         const wrap = document.getElementById('orders-container');
+        const vipPill = document.getElementById('vip-offscreen-pill');
         wrap.innerHTML = '';
         if (isBossFeverActive()) {
+          wrap.classList.add('boss-only-mode');
+          if (vipPill) vipPill.classList.add('hidden');
           const ab = state.activeBoss;
           const cfg = CHAPTER_BOSSES.find(b => b.ch === ab.ch);
           const waveDishIds = ab.waves[ab.waveIdx] || [];
           const pseudoOrder = { wants: waveDishIds.map(id => ({ kind: 'dish', id })) };
-          const bossReady = Boolean(findMatchingPositionsForOrder(pseudoOrder));
+          const bossReady = Boolean(findMatchingPositionsForOrder(pseudoOrder, { allowBag: false }));
           const remSec = Math.max(0, Math.ceil((ab.endsAt - Date.now()) / 1000));
+          const isUrgent = remSec <= 30;
           const hpPct = Math.max(0, Math.round(((ab.totalWaves - ab.waveIdx) / ab.totalWaves) * 100));
           const bossCard = document.createElement('div');
-          bossCard.className = `rounded-2xl p-2 flex items-center gap-2 min-w-[265px] shrink-0 shadow-lg border-2 transition ${bossReady ? 'bg-gradient-to-br from-[#3e164f] to-[#1d3b38] border-emerald-400 order-card-ready' : 'bg-gradient-to-br from-[#4a1237] to-[#1e1548] border-pink-400'}`;
+          bossCard.className = `rounded-2xl p-2 shadow-lg border-2 transition ${bossReady ? 'order-card-ready' : ''}`;
+          bossCard.style.cssText = bossReady
+            ? 'width:100%;box-sizing:border-box;background:linear-gradient(135deg,#3e164f 0%,#163b38 100%);border-color:#34d399;'
+            : 'width:100%;box-sizing:border-box;background:linear-gradient(135deg,#4c1138 0%,#1e1246 100%);border-color:#fb7185;';
           const bossItemsHtml = waveDishIds.map(did => {
             const meta = DISH_MAP[did];
-            const inBagDirect = canDirectDeliverFromBag() && Array.isArray(state.storage) && state.storage.some(it => it && !it.sealed && it.kind === 'dish' && it.id === did);
             const hasOnBoardOrApp = state.board.some(c => c && !c.sealed && c.kind === 'dish' && c.id === did) || APPLIANCES.some(a => state.appliances[a.id].readyDishId === did);
-            const hasIt = inBagDirect || hasOnBoardOrApp;
+            const hasIt = hasOnBoardOrApp;
             return `
-              <button data-info-kind="dish" data-info-id="${did}" type="button" title="點擊查看食譜" class="relative flex flex-col items-center bg-[#12163b]/90 rounded-xl px-2 py-1 border ${hasIt ? 'border-emerald-400 bg-emerald-950/70' : 'border-pink-400/50'} min-w-[60px] cursor-pointer active:scale-95 transition">
+              <button data-info-kind="dish" data-info-id="${did}" type="button" title="點擊查看食譜" class="relative flex flex-col items-center rounded-xl px-2 py-1 border cursor-pointer active:scale-95 transition shrink-0" style="min-width:62px;background:${hasIt ? 'rgba(6,78,59,0.78)' : 'rgba(18,22,59,0.9)'};border-color:${hasIt ? '#34d399' : 'rgba(244,114,182,0.55)'};">
                 <span class="order-want-icon pointer-events-none">${renderIconHtml(meta)}</span>
-                <span class="text-[9px] font-bold text-amber-100 leading-tight text-center mt-0.5">${meta ? meta.name : did}</span>
-                <span class="text-[9px] font-black ${hasIt ? 'text-emerald-300' : 'text-pink-300'} pointer-events-none">${inBagDirect ? '1/1 🎒' : (hasOnBoardOrApp ? '1/1 ✓' : '0/1')}</span>
+                <span class="text-[9px] font-bold leading-tight text-center mt-0.5" style="color:#fef3c7;">${meta ? meta.name : did}</span>
+                <span class="text-[9px] font-black pointer-events-none" style="color:${hasIt ? '#6ee7b7' : '#f9a8d4'};">${hasIt ? '1/1 ✓' : '0/1'}</span>
               </button>
             `;
           }).join('');
           bossCard.innerHTML = `
-            <div class="flex flex-col items-center gap-1 shrink-0 w-[62px]">
-              <img src="${BOSS_IMG_MAP[String(ab.ch)]}" alt="${cfg.name}" class="w-12 h-12 rounded-xl object-cover border-2 border-amber-300 shadow" draggable="false" />
-              <span data-boss-timer="1" class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black leading-none shadow">⏳ ${formatBossSec(remSec)}</span>
-              <button type="button" class="btn-boss-abandon text-[8px] font-bold text-pink-200/80 underline">放棄</button>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                <img src="${BOSS_IMG_MAP[String(ab.ch)]}" alt="${cfg.name}" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:2px solid #fcd34d;flex-shrink:0;" draggable="false" />
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:12px;font-weight:900;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⚔️ ${cfg.name}</span>
+                    <span style="padding:1px 6px;border-radius:6px;background:rgba(251,191,36,0.2);color:#fde68a;font-size:9px;font-weight:900;flex-shrink:0;">波 ${ab.waveIdx + 1}/${ab.totalWaves}</span>
+                  </div>
+                  <div style="width:100%;height:6px;border-radius:999px;background:rgba(0,0,0,0.45);overflow:hidden;border:1px solid rgba(244,114,182,0.45);margin-top:3px;">
+                    <div style="height:100%;width:${hpPct}%;background:linear-gradient(90deg,#f43f5e,#fbbf24);transition:width .25s;"></div>
+                  </div>
+                  <div style="font-size:9px;font-weight:700;color:#fbcfe8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔥 烹飪冷卻減半 · 🚫 停用置物袋直交</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;">
+                <span data-boss-timer="1" class="boss-timer-pill ${isUrgent ? 'boss-timer-urgent' : ''}">⏳ ${formatBossSec(remSec)}</span>
+                <button type="button" class="btn-boss-abandon" style="font-size:9px;font-weight:700;color:rgba(251,207,232,0.85);text-decoration:underline;background:transparent;border:none;cursor:pointer;padding:0 2px;">放棄挑戰</button>
+              </div>
             </div>
-            <div class="flex flex-col gap-1 flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] font-black text-amber-200 truncate">⚔️ ${cfg.name}</span>
-                <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 text-[8px] font-black shrink-0">波 ${ab.waveIdx + 1}/${ab.totalWaves}</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-black/40 overflow-hidden border border-pink-400/40">
-                <div class="h-full bg-gradient-to-r from-rose-500 to-amber-300 transition-all" style="width:${hpPct}%"></div>
-              </div>
-              <div class="flex items-center gap-1.5 overflow-x-auto">${bossItemsHtml}</div>
-              <button type="button" class="btn-boss-serve w-full py-1 rounded-xl text-[10px] font-black transition ${bossReady ? 'emerald-btn animate-pulse shadow' : 'bg-indigo-950/80 text-indigo-300 border border-indigo-400/35'}">${bossReady ? '⚔️ 擊退此波！' : '🔥 狂熱加速烹飪中…'}</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;">${bossItemsHtml}</div>
+              <button type="button" class="btn-boss-serve shrink-0 rounded-xl font-black transition ${bossReady ? 'emerald-btn animate-pulse shadow' : ''}" style="min-width:88px;padding:10px 10px;font-size:11px;line-height:1.15;${bossReady ? '' : 'background:rgba(30,27,75,0.88);color:#c7d2fe;border:1px solid rgba(129,140,248,0.4);'}">${bossReady ? '⚔️ 擊退<br>此波！' : '🔥 狂熱<br>烹飪中'}</button>
             </div>
           `;
           bossCard.querySelectorAll('[data-info-kind]').forEach(ib => {
@@ -10175,7 +10363,9 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           bossCard.querySelector('.btn-boss-serve').addEventListener('click', () => serveCurrentBossWave());
           bossCard.querySelector('.btn-boss-abandon').addEventListener('click', () => abandonBossChallenge());
           wrap.appendChild(bossCard);
+          return;
         }
+        wrap.classList.remove('boss-only-mode');
         const nowSort = Date.now();
         const orderedList = state.orders
           .map((ord, idx) => ({
@@ -11016,9 +11206,13 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (agingCapEl) agingCapEl.textContent = agingCnt;
         const bagDescEl = document.getElementById('bag-storage-desc');
         if (bagDescEl) {
-          bagDescEl.textContent = canDirectDeliverFromBag()
-            ? `🌟 前 ${agingCnt} 格為星光熟成格（30 分升階／料理 +15%🪙）・✓ 已解鎖袋內優先直交訂單！`
-            : `🌟 前 ${agingCnt} 格為星光熟成格（30 分升階／料理 +15%🪙）・擴充至 Lv.2 解鎖袋內直交訂單！`;
+          if (isBossFeverActive()) {
+            bagDescEl.textContent = `🚫 魔王戰期間停用置物袋直交（點擊物品可手動取出至棋盤上交菜）・🌟 前 ${agingCnt} 格為星光熟成格`;
+          } else {
+            bagDescEl.textContent = canDirectDeliverFromBag()
+              ? `🌟 前 ${agingCnt} 格為星光熟成格（30 分升階／料理 +15%🪙）・✓ 已解鎖袋內優先直交訂單！`
+              : `🌟 前 ${agingCnt} 格為星光熟成格（30 分升階／料理 +15%🪙）・擴充至 Lv.2 解鎖袋內直交訂單！`;
+          }
         }
         const mergeBtn = document.getElementById('btn-bag-merge');
         if (mergeBtn) {
@@ -12769,10 +12963,18 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               SFX.error();
               showToast('⏰ 魔王 3 分鐘挑戰時間到！整理好備料後可隨時免費再戰！');
               saveState();
+              if (bgmEnabled && bgmTimer) startBgm();
               renderAll();
             } else {
+              const remSecNow = Math.max(0, Math.ceil((state.activeBoss.endsAt - nowT) / 1000));
               const tEl = document.querySelector('[data-boss-timer="1"]');
-              if (tEl) tEl.textContent = `⏳ ${formatBossSec(Math.ceil((state.activeBoss.endsAt - nowT) / 1000))}`;
+              if (tEl) {
+                tEl.textContent = `⏳ ${formatBossSec(remSecNow)}`;
+                tEl.classList.toggle('boss-timer-urgent', remSecNow <= 30);
+              }
+              if (bgmEnabled && bgmTimer && remSecNow <= 30 && !activeBgmBossRush) {
+                startBgm();
+              }
             }
           }
           const agingRes = processStorageAging(nowT, true);
