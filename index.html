@@ -2301,6 +2301,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           <span class="text-xl leading-none">🏰</span>
           <span class="text-[9px] font-black mt-0.5 leading-none">選單</span>
           <span id="nav-menu-badge" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white animate-pulse"></span>
+          <span id="nav-bag-order-badge" class="hidden absolute -bottom-1 -right-1 px-1 py-0.5 rounded-full bg-emerald-500 text-white text-[8px] font-black leading-none border border-white shadow"></span>
         </button>
       </footer>
     </div>
@@ -2317,7 +2318,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             <span id="nav-codex-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-white"></span>
           </button>
           <button data-subtab="vault" type="button" class="subtab-btn px-2.5 py-1 rounded-lg text-xs font-black bg-[#242e6e] text-amber-100 border border-amber-300/30 shrink-0">🏪 魔法商店</button>
-          <button data-subtab="bag" type="button" class="subtab-btn px-2.5 py-1 rounded-lg text-xs font-black bg-[#242e6e] text-amber-100 border border-amber-300/30 shrink-0">🎒 置物袋</button>
+          <button id="subtab-bag-btn" data-subtab="bag" type="button" class="subtab-btn px-2.5 py-1 rounded-lg text-xs font-black bg-[#242e6e] text-amber-100 border border-amber-300/30 shrink-0">🎒 置物袋</button>
         </div>
       </div>
 
@@ -2437,6 +2438,21 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           <div class="w-full h-2 rounded-full bg-[#12163b] border border-pink-400/30 overflow-hidden">
             <div id="piggy-fill" class="h-full bg-gradient-to-r from-pink-400 to-amber-300 transition-all duration-300" style="width:0%"></div>
           </div>
+        </div>
+
+        <!-- v69 STORAGE EXPANSION SHOP CARD -->
+        <div class="rounded-2xl p-3 bg-gradient-to-r from-[#1d2b64] to-[#23194e] border border-amber-300/50 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-[#12163b] border border-amber-300/40 flex items-center justify-center text-xl shrink-0">🎒</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-black text-amber-200">魔法置物袋擴充</span>
+                <span id="storage-exp-lv-badge" class="px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-300/40 text-[9px] font-black text-amber-200">Lv.0/6</span>
+              </div>
+              <div id="storage-exp-desc" class="text-[10px] text-indigo-200 leading-snug mt-0.5">目前 24 格・每次擴充 +4 格（最高 48 格）</div>
+            </div>
+          </div>
+          <button id="btn-buy-storage-exp" type="button" class="px-2.5 py-1.5 rounded-xl gold-btn text-[10px] font-black shrink-0 whitespace-nowrap active:scale-95 transition">🪙 10,000</button>
         </div>
 
         <!-- v38 STARLIGHT DEW TREE SHOP CARD -->
@@ -2564,8 +2580,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         </div>
         <div class="bg-[#1b2358] rounded-2xl p-3 border border-amber-300/40">
           <div class="mb-2.5">
-            <h3 class="text-sm font-black text-amber-200 whitespace-nowrap">🎒 魔法置物袋 (<span id="bag-storage-count">0</span>/24)</h3>
-            <p class="text-[10px] text-indigo-200 leading-snug mt-0.5">全部 24 格免費開放！選取物品後點「存袋」即可收納。</p>
+            <h3 class="text-sm font-black text-amber-200 whitespace-nowrap">🎒 魔法置物袋 (<span id="bag-storage-count">0</span>/<span id="bag-storage-cap">24</span>)</h3>
+            <p id="bag-storage-desc" class="text-[10px] text-indigo-200 leading-snug mt-0.5">免費開放 24 格，可於「魔法商店」以純金幣擴充至 48 格！選取物品後點「存袋」即可收納。</p>
           </div>
           <div id="storage-grid" class="grid grid-cols-4 gap-2"></div>
         </div>
@@ -2662,6 +2678,17 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         <div id="checkin-grid" class="grid grid-cols-4 gap-1.5"></div>
         <button id="btn-claim-checkin" type="button" class="w-full py-2.5 rounded-xl emerald-btn text-xs font-black shadow-md active:scale-95 transition">✨ 領取今日簽到獎勵</button>
         <p class="text-[10px] text-center text-indigo-200/90 leading-snug">體力超過上限時會自動裝成「備用體力瓶」存入獎勵托盤，第 7 天加贈萬能升級魔法棒！</p>
+        <div id="daily-dishes-section" class="mt-2 pt-2.5 border-t border-indigo-400/30 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-black text-amber-200">🍽️ 每日主廚特餐 (<span id="daily-dishes-progress">0/5</span>)</div>
+              <div class="text-[10px] text-indigo-200 leading-snug">烹飪並交付今日 5 道料理（交付將扣除該道料理，點料理看食譜）</div>
+            </div>
+            <span id="daily-dishes-reward-pill" class="px-2 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/50 text-[10px] font-black text-pink-200 shrink-0">💎 +10</span>
+          </div>
+          <div id="daily-dishes-list" class="flex flex-col gap-1.5 max-h-[190px] overflow-y-auto pr-0.5"></div>
+          <button id="btn-claim-daily-dishes" type="button" class="w-full py-2 rounded-xl bg-indigo-950/80 text-indigo-300 border border-indigo-400/40 text-xs font-black transition">再交付 5 道料理即可領取 +10💎</button>
+        </div>
       </div>
     </div>
 
@@ -5625,6 +5652,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           ],
           board, appliances, orders: [],
           storage: Array(24).fill(null),
+          storageExpLv: 0,
+          dailyDishes: null,
           genVault: [],
           tray: [
             { kind: 'ingredient', id: 'b3' },
@@ -5731,10 +5760,13 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (typeof parsed.infEnergyUntil !== 'number' || isNaN(parsed.infEnergyUntil)) parsed.infEnergyUntil = 0;
         if (typeof parsed.seenWelcome !== 'boolean') parsed.seenWelcome = true;
 
-        // Normalize 24-slot storage, tray, genVault, unlockedChains
-        const normStorage = Array(24).fill(null);
+        // Normalize expandable storage (24..48 slots), tray, genVault, unlockedChains
+        const expLv = Math.max(0, Math.min(6, Number(parsed.storageExpLv) || 0));
+        parsed.storageExpLv = expLv;
+        const stCap = 24 + expLv * 4;
+        const normStorage = Array(stCap).fill(null);
         if (Array.isArray(parsed.storage)) {
-          for (let i = 0; i < Math.min(parsed.storage.length, 24); i++) {
+          for (let i = 0; i < Math.min(parsed.storage.length, stCap); i++) {
             normStorage[i] = parsed.storage[i] || null;
           }
         }
@@ -5958,6 +5990,154 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       const DEW_INTERVAL_MS = 60000;
       const PIGGY_MAX_COINS = 400;
       const PIGGY_MAX_GEMS = 15;
+      const STORAGE_BASE_CAP = 24;
+      const STORAGE_EXP_TIERS = [
+        { lv: 1, slots: 28, cost: 10000 },
+        { lv: 2, slots: 32, cost: 24000 },
+        { lv: 3, slots: 36, cost: 50000 },
+        { lv: 4, slots: 40, cost: 90000 },
+        { lv: 5, slots: 44, cost: 150000 },
+        { lv: 6, slots: 48, cost: 240000 }
+      ];
+      function getStorageCap() {
+        const lv = Math.max(0, Math.min(STORAGE_EXP_TIERS.length, Number(state && state.storageExpLv) || 0));
+        return STORAGE_BASE_CAP + lv * 4;
+      }
+      function isPiggyBankFull() {
+        const pb = (state && state.piggyBank) || { coins: 0, gems: 0 };
+        return pb.coins >= PIGGY_MAX_COINS && pb.gems >= PIGGY_MAX_GEMS;
+      }
+      function getDailyDishesRewardGems(ch) {
+        if (ch >= 9) return 38;
+        if (ch >= 7) return 28;
+        if (ch >= 4) return 18;
+        return 10;
+      }
+      function ensureDailyDishesState() {
+        const today = getLocalDateKey(0);
+        const curCh = getCurrentChapter();
+        const availChains = (state && state.unlockedChains) || ['bakery', 'fruit', 'dairy'];
+        if (!state.dailyDishes || state.dailyDishes.date !== today || !Array.isArray(state.dailyDishes.dishes) || state.dailyDishes.dishes.length !== 5) {
+          let pool = RECIPES.filter(r => r.unlockChapter <= curCh && r.inputs.every(inp => availChains.includes(ITEM_MAP[inp].chainId)));
+          if (pool.length === 0) pool = RECIPES.slice(0, 5);
+          let seed = 0;
+          for (let i = 0; i < today.length; i++) seed = ((seed << 5) - seed + today.charCodeAt(i)) | 0;
+          const rand = () => { seed = (seed * 1664525 + 1013904223) | 0; return ((seed >>> 0) / 4294967296); };
+          const shuffled = pool.slice();
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(rand() * (i + 1));
+            const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+          }
+          const picked = [];
+          for (let i = 0; i < 5; i++) {
+            picked.push({ id: shuffled[i % shuffled.length].id, done: false });
+          }
+          state.dailyDishes = {
+            date: today,
+            dishes: picked,
+            claimed: false,
+            rewardGems: getDailyDishesRewardGems(curCh)
+          };
+        }
+        return state.dailyDishes;
+      }
+      function isDailyDishesClaimable() {
+        if (!state) return false;
+        const dd = ensureDailyDishesState();
+        return !dd.claimed && dd.dishes.every(d => d.done);
+      }
+      function findReadyDishLocation(dishId) {
+        if (!state || !dishId) return null;
+        for (let i = 0; i < state.board.length; i++) {
+          const c = state.board[i];
+          if (c && !c.sealed && c.kind === 'dish' && c.id === dishId) {
+            return { source: 'board', index: i };
+          }
+        }
+        if (state.appliances) {
+          for (const appId of Object.keys(state.appliances)) {
+            const ap = state.appliances[appId];
+            if (ap && ap.readyDishId === dishId) {
+              return { source: 'appliance', appId };
+            }
+          }
+        }
+        return null;
+      }
+      function deliverDailyDish(slotIdx) {
+        const dd = ensureDailyDishesState();
+        const entry = dd.dishes[slotIdx];
+        if (!entry || entry.done) return;
+        const rec = RECIPES.find(r => r.id === entry.id);
+        const loc = findReadyDishLocation(entry.id);
+        if (!loc) {
+          openItemSourceModal('dish', entry.id);
+          showToast(`先烹飪出「${rec ? rec.name : '這道料理'}」就能交付囉！`);
+          return;
+        }
+        if (loc.source === 'board') {
+          state.board[loc.index] = null;
+          if (selectedCell === loc.index) selectedCell = null;
+        } else if (loc.source === 'appliance') {
+          state.appliances[loc.appId].readyDishId = null;
+        }
+        entry.done = true;
+        const doneCount = dd.dishes.filter(d => d.done).length;
+        SFX.serve();
+        if (doneCount >= 5) {
+          fireConfetti();
+          showToast(`🍽️ 今日 5 道主廚特餐全數交付！快領取 +${dd.rewardGems}💎！`);
+        } else {
+          showToast(`✨ 已交付「${rec ? rec.name : '料理'}」(${doneCount}/5)！`);
+        }
+        saveState();
+        renderCheckinUI();
+        renderAll();
+      }
+      function claimDailyDishesReward() {
+        const dd = ensureDailyDishesState();
+        if (dd.claimed || !dd.dishes.every(d => d.done)) return 0;
+        dd.claimed = true;
+        state.gems += dd.rewardGems;
+        SFX.levelUp();
+        fireConfetti();
+        showToast(`💎 領取每日主廚特餐全勤獎勵 +${dd.rewardGems}💎！`);
+        saveState();
+        renderCheckinUI();
+        renderAll();
+        return dd.rewardGems;
+      }
+      function getStorageOrderMatchCount() {
+        if (!state || !Array.isArray(state.storage)) return 0;
+        let cnt = 0;
+        for (let i = 0; i < state.storage.length; i++) {
+          if (state.storage[i] && isItemWantedByAnyOrder(state.storage[i])) cnt++;
+        }
+        return cnt;
+      }
+      function notifyStorageMatchForOrder(ord) {
+        if (!ord || !Array.isArray(ord.wants) || !state || !Array.isArray(state.storage)) return;
+        const matchedNames = [];
+        const seen = new Set();
+        ord.wants.forEach(w => {
+          const key = `${w.kind}:${w.id}`;
+          if (seen.has(key)) return;
+          const hasInBag = state.storage.some(it => it && !it.sealed && it.kind === w.kind && it.id === w.id);
+          if (hasInBag) {
+            seen.add(key);
+            const meta = getItemMeta({ kind: w.kind, id: w.id });
+            if (meta && meta.name) matchedNames.push(meta.name);
+          }
+        });
+        if (matchedNames.length > 0) {
+          const label = matchedNames.length === 1
+            ? `「${matchedNames[0]}」`
+            : `「${matchedNames.slice(0, 2).join('、')}」`;
+          setTimeout(() => {
+            showToast(`🎒 置物袋內有${label}正好符合新訂單！`);
+          }, 950);
+        }
+      }
       const DEW_LEVELS = {
         1: { name: '星露滴', emoji: '💧', desc: 'Lv.1・點擊開啟隨機 Lv.1 已解鎖食材；合併可升至 Lv.2 星光露珠' },
         2: { name: '星光露珠', emoji: '✨', desc: 'Lv.2・點擊開啟隨機 Lv.2 已解鎖食材；合併可升至 Lv.3 精靈露瓶' },
@@ -6904,12 +7084,21 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       function renderCheckinUI() {
         const canClaim = canClaimTodayCheckin();
         const ci = ensureCheckinState();
+        const dd = ensureDailyDishesState();
+        const ddCanClaim = !dd.claimed && dd.dishes.every(d => d.done);
+        const ddReadyCount = dd.dishes.filter(d => !d.done && !!findReadyDishLocation(d.id)).length;
         const pill = document.getElementById('menu-checkin-pill');
         if (pill) {
-          pill.textContent = canClaim ? '可領取' : `已簽 ${ci.streak} 天`;
-          pill.className = canClaim
-            ? 'px-2 py-0.5 rounded-full emerald-btn text-[10px] font-black animate-pulse'
-            : 'px-2 py-0.5 rounded-full bg-indigo-950/80 text-indigo-200 border border-indigo-400/40 text-[10px] font-bold';
+          if (canClaim || ddCanClaim) {
+            pill.textContent = '可領取';
+            pill.className = 'px-2 py-0.5 rounded-full emerald-btn text-[10px] font-black animate-pulse';
+          } else if (ddReadyCount > 0) {
+            pill.textContent = `可交${ddReadyCount}道`;
+            pill.className = 'px-2 py-0.5 rounded-full gold-btn text-[10px] font-black animate-pulse';
+          } else {
+            pill.textContent = `已簽 ${ci.streak} 天`;
+            pill.className = 'px-2 py-0.5 rounded-full bg-indigo-950/80 text-indigo-200 border border-indigo-400/40 text-[10px] font-bold';
+          }
         }
         const grid = document.getElementById('checkin-grid');
         if (!grid) return;
@@ -6944,6 +7133,61 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           claimBtn.className = canClaim
             ? 'w-full py-2.5 rounded-xl emerald-btn text-xs font-black shadow-md active:scale-95 transition'
             : 'w-full py-2.5 rounded-xl bg-indigo-950/80 text-indigo-300 border border-indigo-400/40 text-xs font-bold';
+        }
+        // v69 Daily 5-Dish Delivery Challenge UI
+        const ddProgEl = document.getElementById('daily-dishes-progress');
+        const ddRwPill = document.getElementById('daily-dishes-reward-pill');
+        const ddListEl = document.getElementById('daily-dishes-list');
+        const ddClaimBtn = document.getElementById('btn-claim-daily-dishes');
+        const ddDone = dd.dishes.filter(d => d.done).length;
+        if (ddProgEl) ddProgEl.textContent = `${ddDone}/5`;
+        if (ddRwPill) ddRwPill.textContent = `💎 +${dd.rewardGems}`;
+        if (ddListEl) {
+          ddListEl.innerHTML = '';
+          dd.dishes.forEach((entry, idx) => {
+            const rec = RECIPES.find(r => r.id === entry.id);
+            const readyLoc = !entry.done ? findReadyDishLocation(entry.id) : null;
+            const row = document.createElement('div');
+            row.className = `flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 border ${entry.done ? 'bg-emerald-950/40 border-emerald-400/40' : (readyLoc ? 'bg-amber-950/40 border-emerald-400/80 shadow-[0_0_8px_rgba(52,211,153,0.3)]' : 'bg-[#12163b]/80 border-indigo-400/30')}`;
+            const leftBtn = document.createElement('button');
+            leftBtn.type = 'button';
+            leftBtn.className = 'flex items-center gap-2 min-w-0 flex-1 text-left';
+            leftBtn.innerHTML = `<span class="w-7 h-7 flex items-center justify-center shrink-0 text-lg">${renderIconHtml(rec || { emoji: '🍽️', name: entry.id })}</span><div class="min-w-0"><div class="text-[11px] font-black ${entry.done ? 'text-emerald-200 line-through' : 'text-amber-100'} truncate">${rec ? rec.name : entry.id}</div><div class="text-[9px] text-indigo-300">點此查看食譜來源</div></div>`;
+            leftBtn.addEventListener('click', () => openItemSourceModal('dish', entry.id));
+            const actBtn = document.createElement('button');
+            actBtn.type = 'button';
+            if (entry.done) {
+              actBtn.disabled = true;
+              actBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black shrink-0';
+              actBtn.textContent = '✓ 已交付';
+            } else if (readyLoc) {
+              actBtn.className = 'px-2.5 py-1 rounded-lg emerald-btn text-[10px] font-black shrink-0 active:scale-95 transition animate-pulse';
+              actBtn.textContent = '✨ 交付';
+              actBtn.addEventListener('click', () => deliverDailyDish(idx));
+            } else {
+              actBtn.className = 'px-2.5 py-1 rounded-lg bg-indigo-950 text-indigo-300 border border-indigo-400/35 text-[10px] font-bold shrink-0';
+              actBtn.textContent = '待烹飪';
+              actBtn.addEventListener('click', () => openItemSourceModal('dish', entry.id));
+            }
+            row.appendChild(leftBtn);
+            row.appendChild(actBtn);
+            ddListEl.appendChild(row);
+          });
+        }
+        if (ddClaimBtn) {
+          if (dd.claimed) {
+            ddClaimBtn.disabled = true;
+            ddClaimBtn.textContent = '✓ 今日主廚特餐獎勵已領取';
+            ddClaimBtn.className = 'w-full py-2 rounded-xl bg-indigo-950/80 text-indigo-300 border border-indigo-400/40 text-xs font-black opacity-70';
+          } else if (ddDone >= 5) {
+            ddClaimBtn.disabled = false;
+            ddClaimBtn.textContent = `💎 領取每日特餐獎勵 +${dd.rewardGems}💎`;
+            ddClaimBtn.className = 'w-full py-2 rounded-xl gold-btn text-xs font-black shadow-md active:scale-95 transition animate-pulse';
+          } else {
+            ddClaimBtn.disabled = true;
+            ddClaimBtn.textContent = `再交付 ${5 - ddDone} 道料理即可領取 +${dd.rewardGems}💎`;
+            ddClaimBtn.className = 'w-full py-2 rounded-xl bg-indigo-950/80 text-indigo-300 border border-indigo-400/40 text-xs font-black opacity-75';
+          }
         }
       }
 
@@ -7703,7 +7947,9 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         bumpQuest('serve', 1);
         addXp(order.xp + (vipActive ? 8 : 0));
         lastServedCustomerName = (order.customer && order.customer.name) || '';
-        state.orders.splice(idx, 1, generateOrder(lastServedCustomerName));
+        const nextOrd = generateOrder(lastServedCustomerName);
+        state.orders.splice(idx, 1, nextOrd);
+        notifyStorageMatchForOrder(nextOrd);
         if (vipActive) { SFX.vipServe(); fireConfetti(); } else { SFX.serve(); }
         const quote = PRAISE_QUOTES[Math.floor(Math.random() * PRAISE_QUOTES.length)];
         showToast(`${order.customer.emoji} ${order.customer.name}：「${quote}」${streakToastSuffix}`);
@@ -7809,7 +8055,9 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
         const prevCustomer = targetOrd.customer;
         state.coins -= swapCost;
-        state.orders.splice(idx, 1, generateOrder(prevCustomer ? prevCustomer.name : ''));
+        const nextOrd = generateOrder(prevCustomer ? prevCustomer.name : '');
+        state.orders.splice(idx, 1, nextOrd);
+        notifyStorageMatchForOrder(nextOrd);
         SFX.tap();
         showCustomerComplaint(prevCustomer, swapCost);
         saveState();
@@ -9064,8 +9312,43 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const codexDot = document.getElementById('nav-codex-dot');
         if (codexDot) codexDot.classList.toggle('hidden', unclaimed === 0);
 
+        const bagMatches = getStorageOrderMatchCount();
+        const ddCanClaimNow = isDailyDishesClaimable();
+        const checkinCanClaimNow = canClaimTodayCheckin();
+        const piggyFullNow = isPiggyBankFull();
         const menuBadge = document.getElementById('nav-menu-badge');
-        if (menuBadge) menuBadge.classList.toggle('hidden', !(canUpgradeStage || unclaimed > 0 || state.tray.length > 0));
+        if (menuBadge) menuBadge.classList.toggle('hidden', !(canUpgradeStage || unclaimed > 0 || state.tray.length > 0 || checkinCanClaimNow || ddCanClaimNow || piggyFullNow));
+        const navBagBadge = document.getElementById('nav-bag-order-badge');
+        if (navBagBadge) {
+          if (bagMatches > 0) {
+            navBagBadge.textContent = `🎒${bagMatches}`;
+            navBagBadge.classList.remove('hidden');
+          } else {
+            navBagBadge.classList.add('hidden');
+          }
+        }
+        const subtabBagBtn = document.getElementById('subtab-bag-btn');
+        if (subtabBagBtn) {
+          subtabBagBtn.textContent = bagMatches > 0 ? `🎒 置物袋 (${bagMatches}可交)` : '🎒 置物袋';
+          subtabBagBtn.classList.toggle('ring-2', bagMatches > 0);
+          subtabBagBtn.classList.toggle('ring-emerald-400', bagMatches > 0);
+        }
+        const checkinPill = document.getElementById('menu-checkin-pill');
+        if (checkinPill) {
+          const ddState = ensureDailyDishesState();
+          const ddReadyNow = ddState.dishes.filter(d => !d.done && !!findReadyDishLocation(d.id)).length;
+          const ciState = ensureCheckinState();
+          if (checkinCanClaimNow || ddCanClaimNow) {
+            checkinPill.textContent = '可領取';
+            checkinPill.className = 'px-2 py-0.5 rounded-full emerald-btn text-[10px] font-black animate-pulse';
+          } else if (ddReadyNow > 0) {
+            checkinPill.textContent = `可交${ddReadyNow}道`;
+            checkinPill.className = 'px-2 py-0.5 rounded-full gold-btn text-[10px] font-black animate-pulse';
+          } else {
+            checkinPill.textContent = `已簽 ${ciState.streak} 天`;
+            checkinPill.className = 'px-2 py-0.5 rounded-full bg-indigo-950/80 text-indigo-200 border border-indigo-400/40 text-[10px] font-bold';
+          }
+        }
 
         const menuStageDot = document.getElementById('menu-stage-dot');
         if (menuStageDot) menuStageDot.classList.toggle('hidden', !canUpgradeStage);
@@ -9921,6 +10204,8 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           });
         }
         document.getElementById('bag-storage-count').textContent = state.storage.filter(Boolean).length;
+        const capEl = document.getElementById('bag-storage-cap');
+        if (capEl) capEl.textContent = getStorageCap();
         const stGrid = document.getElementById('storage-grid');
         stGrid.innerHTML = '';
         state.storage.forEach((it, idx) => {
@@ -9928,8 +10213,11 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           b.type = 'button';
           if (it) {
             const meta = getItemMeta(it);
-            b.className = 'min-h-[84px] rounded-xl bg-[#12163b] border border-amber-300/60 flex flex-col items-center justify-between gap-1 p-1.5 active:scale-95 transition';
-            b.innerHTML = `<span class="text-2xl leading-none">${renderIconHtml(meta)}</span><span class="text-[10px] text-amber-100 leading-tight text-center break-words w-full mt-1">${meta.name}</span>`;
+            const wanted = isItemWantedByAnyOrder(it);
+            b.className = wanted
+              ? 'relative min-h-[84px] rounded-xl bg-emerald-950/70 border-2 border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.45)] flex flex-col items-center justify-between gap-1 p-1.5 active:scale-95 transition'
+              : 'min-h-[84px] rounded-xl bg-[#12163b] border border-amber-300/60 flex flex-col items-center justify-between gap-1 p-1.5 active:scale-95 transition';
+            b.innerHTML = `${wanted ? '<span class="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[8px] font-black border border-white shadow">✓ 訂單</span>' : ''}<span class="text-2xl leading-none">${renderIconHtml(meta)}</span><span class="text-[10px] ${wanted ? 'text-emerald-200 font-black' : 'text-amber-100'} leading-tight text-center break-words w-full mt-1">${meta.name}</span>`;
             b.addEventListener('click', () => retrieveFromStorage(idx));
           } else {
             b.className = 'min-h-[76px] rounded-xl bg-[#12163b]/50 border border-dashed border-indigo-400/30 flex items-center justify-center text-indigo-400/40 text-xs';
@@ -10157,6 +10445,32 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           pBtn.className = pFull
             ? 'px-2.5 py-1.5 rounded-xl gold-btn text-[10px] font-black shrink-0 whitespace-nowrap animate-pulse'
             : 'px-2.5 py-1.5 rounded-xl bg-indigo-950 text-indigo-300 border border-indigo-400/35 text-[10px] font-black shrink-0 whitespace-nowrap';
+        }
+
+        // v69 Storage Expansion UI
+        const stExpLv = Math.max(0, Math.min(STORAGE_EXP_TIERS.length, Number(state.storageExpLv) || 0));
+        const stExpBadge = document.getElementById('storage-exp-lv-badge');
+        const stExpDesc = document.getElementById('storage-exp-desc');
+        const stExpBtn = document.getElementById('btn-buy-storage-exp');
+        if (stExpBadge) stExpBadge.textContent = `Lv.${stExpLv}/${STORAGE_EXP_TIERS.length}`;
+        if (stExpLv >= STORAGE_EXP_TIERS.length) {
+          if (stExpDesc) stExpDesc.textContent = `目前 ${getStorageCap()} 格・已擴充至最大容量！`;
+          if (stExpBtn) {
+            stExpBtn.textContent = '✓ 已滿級';
+            stExpBtn.disabled = true;
+            stExpBtn.className = 'px-2.5 py-1.5 rounded-xl bg-indigo-950 text-indigo-300 border border-indigo-400/35 text-[10px] font-black shrink-0 whitespace-nowrap opacity-70';
+          }
+        } else {
+          const nextTier = STORAGE_EXP_TIERS[stExpLv];
+          const canAfford = state.coins >= nextTier.cost;
+          if (stExpDesc) stExpDesc.textContent = `目前 ${getStorageCap()} 格 → 升級後 ${nextTier.slots} 格（+4 格）`;
+          if (stExpBtn) {
+            stExpBtn.textContent = `🪙 ${nextTier.cost.toLocaleString()}`;
+            stExpBtn.disabled = false;
+            stExpBtn.className = canAfford
+              ? 'px-2.5 py-1.5 rounded-xl gold-btn text-[10px] font-black shrink-0 whitespace-nowrap active:scale-95 transition'
+              : 'px-2.5 py-1.5 rounded-xl bg-indigo-950 text-indigo-300 border border-indigo-400/35 text-[10px] font-black shrink-0 whitespace-nowrap';
+          }
         }
 
         // v39 Generator Cooling Core UI
@@ -10501,22 +10815,50 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         const fab = document.getElementById('quest-claim-fab');
         if (!fab) return;
         const readyQuests = (state.quests || []).filter(q => q && q.prog >= q.target);
-        if (readyQuests.length === 0) {
+        const piggyFull = isPiggyBankFull();
+        const dailyDishReady = isDailyDishesClaimable();
+        const totalReady = readyQuests.length + (piggyFull ? 1 : 0) + (dailyDishReady ? 1 : 0);
+        if (totalReady === 0) {
           fab.classList.add('hidden');
           return;
         }
-        fab.textContent = readyQuests.length === 1
-          ? `🎁 領取任務：${readyQuests[0].label}！`
-          : `🎁 一鍵領取任務 (${readyQuests.length})`;
+        if (totalReady === 1) {
+          if (piggyFull) {
+            fab.textContent = `🐷 敲破星願撲滿！+${PIGGY_MAX_COINS}🪙 +${PIGGY_MAX_GEMS}💎`;
+          } else if (dailyDishReady) {
+            fab.textContent = `🍽️ 領取每日特餐獎勵！+${ensureDailyDishesState().rewardGems}💎`;
+          } else {
+            fab.textContent = `🎁 領取任務：${readyQuests[0].label}！`;
+          }
+        } else {
+          fab.textContent = `🎁 一鍵領取獎勵 (${totalReady})`;
+        }
         fab.classList.remove('hidden');
       }
 
       function claimAllReadyQuests() {
         const readyQuests = (state.quests || []).filter(q => q && q.prog >= q.target);
         const readyStreaks = getReadyStreakTiers();
-        if (readyQuests.length === 0 && readyStreaks.length === 0) return;
+        const piggyFull = isPiggyBankFull();
+        const dailyDishReady = isDailyDishesClaimable();
+        if (readyQuests.length === 0 && readyStreaks.length === 0 && !piggyFull && !dailyDishReady) return;
 
         let totE = 0, totC = 0, totG = 0, gotHammer = 0;
+        if (piggyFull) {
+          const pb = state.piggyBank || { coins: PIGGY_MAX_COINS, gems: PIGGY_MAX_GEMS };
+          state.coins += pb.coins;
+          state.gems += pb.gems;
+          totC += pb.coins;
+          totG += pb.gems;
+          state.piggyBank = { coins: 0, gems: 0 };
+        }
+        if (dailyDishReady) {
+          const dd = ensureDailyDishesState();
+          dd.claimed = true;
+          state.gems += dd.rewardGems;
+          totG += dd.rewardGems;
+          renderCheckinUI();
+        }
         readyQuests.forEach(q => {
           if (q.rEnergy) { grantEnergy(q.rEnergy, '每日任務'); totE += q.rEnergy; }
           if (q.rCoins) { state.coins += q.rCoins; totC += q.rCoins; }
@@ -10662,6 +11004,38 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           btn.addEventListener('click', () => claimStreakTier(parseInt(btn.dataset.streakTier, 10)));
         });
 
+        const buyStorageExpBtn = document.getElementById('btn-buy-storage-exp');
+        if (buyStorageExpBtn) {
+          buyStorageExpBtn.addEventListener('click', () => {
+            const lv = Math.max(0, Math.min(STORAGE_EXP_TIERS.length, Number(state.storageExpLv) || 0));
+            if (lv >= STORAGE_EXP_TIERS.length) {
+              SFX.tap();
+              showToast('🎒 魔法置物袋已達最高 48 格容量！');
+              return;
+            }
+            const tier = STORAGE_EXP_TIERS[lv];
+            if (state.coins < tier.cost) {
+              SFX.error();
+              showToast(`金幣不足！擴充至 ${tier.slots} 格需要 ${tier.cost.toLocaleString()}🪙！`);
+              return;
+            }
+            state.coins -= tier.cost;
+            state.storageExpLv = lv + 1;
+            const newCap = getStorageCap();
+            while (state.storage.length < newCap) state.storage.push(null);
+            SFX.levelUp();
+            fireConfetti();
+            showToast(`🎒 魔法置物袋擴充成功！容量提升至 ${newCap} 格！`);
+            saveState();
+            renderAll();
+          });
+        }
+        const claimDailyDishesBtn = document.getElementById('btn-claim-daily-dishes');
+        if (claimDailyDishesBtn) {
+          claimDailyDishesBtn.addEventListener('click', () => {
+            claimDailyDishesReward();
+          });
+        }
         const smashPiggyBtn = document.getElementById('btn-smash-piggy');
         if (smashPiggyBtn) {
           smashPiggyBtn.addEventListener('click', () => {
@@ -10926,7 +11300,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             return;
           }
           const slot = state.storage.indexOf(null);
-          if (slot === -1) { SFX.error(); showToast('置物袋 24 格已滿！'); return; }
+          if (slot === -1) { SFX.error(); showToast(`置物袋 ${getStorageCap()} 格已滿！`); return; }
           state.storage[slot] = item;
           state.board[selectedCell] = null;
           selectedCell = null;
@@ -11638,7 +12012,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v68';
+        const APP_VERSION = 'v69';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
