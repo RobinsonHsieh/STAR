@@ -6059,12 +6059,38 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       ];
 
       let _bagDragState = null;
+      let _bagLastTouchAt = 0;
+      let _bagGlobalBound = false;
+      function _getBagScrollContainer() {
+        const grid = document.getElementById('storage-grid');
+        return grid ? (grid.closest('section') || grid.parentElement) : null;
+      }
+      function _setBagScrollLocked(locked) {
+        const grid = document.getElementById('storage-grid');
+        const sc = _getBagScrollContainer();
+        if (grid) grid.style.touchAction = locked ? 'none' : 'pan-y';
+        if (sc) {
+          if (locked) {
+            if (!sc.dataset.prevOverflow) sc.dataset.prevOverflow = sc.style.overflowY || '';
+            sc.style.overflowY = 'hidden';
+            sc.style.touchAction = 'none';
+          } else {
+            sc.style.overflowY = sc.dataset.prevOverflow || '';
+            sc.style.touchAction = '';
+            delete sc.dataset.prevOverflow;
+          }
+        }
+      }
       function cleanupBagDrag() {
-        if (!_bagDragState) return;
+        if (!_bagDragState) {
+          _setBagScrollLocked(false);
+          return;
+        }
         if (_bagDragState.timer) clearTimeout(_bagDragState.timer);
         if (_bagDragState.ghost && _bagDragState.ghost.parentNode) _bagDragState.ghost.parentNode.removeChild(_bagDragState.ghost);
         document.querySelectorAll('.bag-drop-hover').forEach(el => el.classList.remove('bag-drop-hover'));
         document.querySelectorAll('.bag-dragging-src').forEach(el => el.classList.remove('bag-dragging-src'));
+        _setBagScrollLocked(false);
         _bagDragState = null;
       }
       function handleStorageDragDrop(fromIdx, toIdx) {
@@ -6124,77 +6150,120 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         saveState();
         renderBag();
       }
-      function attachStorageLongPressDrag(card, idx) {
-        card.addEventListener('pointerdown', (e) => {
-          if (e.target && e.target.closest('button')) return;
-          if (e.button !== undefined && e.button !== 0) return;
-          if (!state.storage[idx]) return;
-          cleanupBagDrag();
-          const startX = e.clientX, startY = e.clientY;
-          const ds = { idx, startX, startY, dragging: false, moved: false, ghost: null, hoverIdx: null, timer: null };
-          _bagDragState = ds;
-          ds.timer = setTimeout(() => {
-            if (!_bagDragState || _bagDragState !== ds) return;
-            ds.dragging = true;
-            haptic(14);
-            card.classList.add('bag-dragging-src');
-            const it = state.storage[idx];
-            const meta = getItemMeta(it);
-            const g = document.createElement('div');
-            g.style.cssText = 'position:fixed; left:0; top:0; z-index:9999; pointer-events:none; width:68px; height:68px; display:flex; align-items:center; justify-content:center; border-radius:16px; background:rgba(28,35,88,0.92); border:2px solid #fde047; box-shadow:0 10px 24px rgba(0,0,0,0.45); transform:translate(' + (startX - 34) + 'px,' + (startY - 34) + 'px) scale(1.08);';
-            g.innerHTML = `<span class="text-2xl leading-none">${renderIconHtml(meta)}</span>`;
-            document.body.appendChild(g);
-            ds.ghost = g;
-            try { card.setPointerCapture(e.pointerId); } catch (_) {}
-          }, 260);
-        });
-        card.addEventListener('pointermove', (e) => {
-          if (!_bagDragState || _bagDragState.idx !== idx) return;
-          const ds = _bagDragState;
-          const dx = e.clientX - ds.startX, dy = e.clientY - ds.startY;
-          if (!ds.dragging) {
-            if (Math.hypot(dx, dy) > 10) {
-              ds.moved = true;
-              if (ds.timer) { clearTimeout(ds.timer); ds.timer = null; }
-            }
-            return;
+      function _bagStartDragSession(card, idx, clientX, clientY, isTouch) {
+        if (!state.storage[idx]) return;
+        cleanupBagDrag();
+        const ds = { idx, startX: clientX, startY: clientY, lastX: clientX, lastY: clientY, isTouch, dragging: false, moved: false, ghost: null, hoverIdx: null, timer: null, srcCard: card };
+        _bagDragState = ds;
+        ds.timer = setTimeout(() => {
+          if (!_bagDragState || _bagDragState !== ds || ds.moved) return;
+          ds.dragging = true;
+          haptic(18);
+          _setBagScrollLocked(true);
+          if (ds.srcCard) ds.srcCard.classList.add('bag-dragging-src');
+          const it = state.storage[idx];
+          if (!it) { cleanupBagDrag(); return; }
+          const meta = getItemMeta(it);
+          const g = document.createElement('div');
+          const offsetY = isTouch ? 52 : 34;
+          g.style.cssText = 'position:fixed; left:0; top:0; z-index:9999; pointer-events:none; width:68px; height:68px; display:flex; align-items:center; justify-content:center; border-radius:16px; background:rgba(28,35,88,0.95); border:2.5px solid #fde047; box-shadow:0 12px 28px rgba(0,0,0,0.5); will-change:transform; transform:translate(' + (ds.lastX - 34) + 'px,' + (ds.lastY - offsetY) + 'px) scale(1.12);';
+          g.innerHTML = `<span class="text-2xl leading-none">${renderIconHtml(meta)}</span>`;
+          document.body.appendChild(g);
+          ds.ghost = g;
+        }, 220);
+      }
+      function _bagMoveDragSession(clientX, clientY, ev) {
+        const ds = _bagDragState;
+        if (!ds) return;
+        ds.lastX = clientX;
+        ds.lastY = clientY;
+        const dx = clientX - ds.startX, dy = clientY - ds.startY;
+        if (!ds.dragging) {
+          if (Math.hypot(dx, dy) > 18) {
+            ds.moved = true;
+            if (ds.timer) { clearTimeout(ds.timer); ds.timer = null; }
           }
-          if (e.cancelable) e.preventDefault();
-          if (ds.ghost) {
-            ds.ghost.style.transform = `translate(${e.clientX - 34}px, ${e.clientY - 34}px) scale(1.08)`;
-          }
-          document.querySelectorAll('.bag-drop-hover').forEach(el => el.classList.remove('bag-drop-hover'));
-          const hit = document.elementFromPoint(e.clientX, e.clientY);
-          const target = hit && hit.closest('[data-storage-idx]');
-          if (target) {
-            const tIdx = Number(target.dataset.storageIdx);
-            if (!Number.isNaN(tIdx) && tIdx !== ds.idx) {
-              target.classList.add('bag-drop-hover');
-              ds.hoverIdx = tIdx;
-            } else {
-              ds.hoverIdx = null;
-            }
+          return;
+        }
+        if (ev && ev.cancelable) ev.preventDefault();
+        const offsetY = ds.isTouch ? 52 : 34;
+        if (ds.ghost) {
+          ds.ghost.style.transform = `translate(${clientX - 34}px, ${clientY - offsetY}px) scale(1.12)`;
+        }
+        document.querySelectorAll('.bag-drop-hover').forEach(el => el.classList.remove('bag-drop-hover'));
+        const hit = document.elementFromPoint(clientX, clientY);
+        const target = hit && hit.closest('[data-storage-idx]');
+        if (target) {
+          const tIdx = Number(target.dataset.storageIdx);
+          if (!Number.isNaN(tIdx) && tIdx !== ds.idx) {
+            target.classList.add('bag-drop-hover');
+            ds.hoverIdx = tIdx;
           } else {
             ds.hoverIdx = null;
           }
-        }, { passive: false });
-        const finishDrag = (e) => {
-          if (!_bagDragState || _bagDragState.idx !== idx) return;
-          const ds = _bagDragState;
-          const wasDragging = ds.dragging;
-          const wasMoved = ds.moved;
-          const targetIdx = ds.hoverIdx;
-          cleanupBagDrag();
-          if (wasDragging) {
-            if (targetIdx !== null && targetIdx !== idx) {
-              handleStorageDragDrop(idx, targetIdx);
-            }
-          } else if (!wasMoved && !(e.target && e.target.closest('button'))) {
-            retrieveFromStorage(idx);
+        } else {
+          ds.hoverIdx = null;
+        }
+      }
+      function _bagEndDragSession(allowTap) {
+        const ds = _bagDragState;
+        if (!ds) return;
+        const idx = ds.idx;
+        const wasDragging = ds.dragging;
+        const wasMoved = ds.moved;
+        const targetIdx = ds.hoverIdx;
+        cleanupBagDrag();
+        if (wasDragging) {
+          if (targetIdx !== null && targetIdx !== idx) {
+            handleStorageDragDrop(idx, targetIdx);
           }
-        };
-        card.addEventListener('pointerup', finishDrag);
-        card.addEventListener('pointercancel', () => cleanupBagDrag());
+        } else if (allowTap && !wasMoved) {
+          retrieveFromStorage(idx);
+        }
+      }
+      function _ensureBagGlobalListeners() {
+        if (_bagGlobalBound) return;
+        _bagGlobalBound = true;
+        document.addEventListener('touchmove', (e) => {
+          if (!_bagDragState || !_bagDragState.isTouch) return;
+          const t = e.touches && e.touches[0];
+          if (t) _bagMoveDragSession(t.clientX, t.clientY, e);
+        }, { passive: false });
+        document.addEventListener('touchend', () => {
+          if (!_bagDragState || !_bagDragState.isTouch) return;
+          _bagLastTouchAt = Date.now();
+          _bagEndDragSession(true);
+        }, { passive: true });
+        document.addEventListener('touchcancel', () => {
+          if (!_bagDragState || !_bagDragState.isTouch) return;
+          cleanupBagDrag();
+        }, { passive: true });
+        document.addEventListener('mousemove', (e) => {
+          if (!_bagDragState || _bagDragState.isTouch) return;
+          _bagMoveDragSession(e.clientX, e.clientY, e);
+        });
+        document.addEventListener('mouseup', () => {
+          if (!_bagDragState || _bagDragState.isTouch) return;
+          _bagEndDragSession(true);
+        });
+      }
+      function attachStorageLongPressDrag(card, idx) {
+        _ensureBagGlobalListeners();
+        card.style.userSelect = 'none';
+        card.style.webkitUserSelect = 'none';
+        card.style.webkitTouchCallout = 'none';
+        card.addEventListener('touchstart', (e) => {
+          if (e.target && e.target.closest('button')) return;
+          if (!e.touches || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          _bagStartDragSession(card, idx, t.clientX, t.clientY, true);
+        }, { passive: true });
+        card.addEventListener('mousedown', (e) => {
+          if (Date.now() - _bagLastTouchAt < 500) return;
+          if (e.button !== 0) return;
+          if (e.target && e.target.closest('button')) return;
+          _bagStartDragSession(card, idx, e.clientX, e.clientY, false);
+        });
         card.addEventListener('contextmenu', (e) => e.preventDefault());
       }
 
@@ -12837,7 +12906,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v78';
+        const APP_VERSION = 'v79';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
