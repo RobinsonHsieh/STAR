@@ -2092,7 +2092,9 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
     }
-    .bag-drop-hover { outline: 2px solid #34d399 !important; box-shadow: 0 0 14px rgba(52,211,153,0.75) !important; transform: scale(1.04); }
+    .bag-drop-hover { outline: 2px solid #fbbf24 !important; box-shadow: 0 0 12px rgba(251,191,36,0.65) !important; transform: scale(1.03); }
+    .bag-drop-merge { outline: 2.5px solid #34d399 !important; box-shadow: 0 0 18px rgba(52,211,153,0.9) !important; transform: scale(1.06); position: relative; z-index: 5; }
+    .bag-merge-badge { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 1px 6px; border-radius: 999px; background: linear-gradient(135deg,#10b981,#f59e0b); color: #fff; font-size: 9px; font-weight: 900; white-space: nowrap; border: 1px solid #fef08a; box-shadow: 0 2px 6px rgba(0,0,0,0.45); pointer-events: none; z-index: 10; }
     .bag-dragging-src { opacity: 0.35 !important; }
     *::-webkit-scrollbar {
       display: none !important;
@@ -2642,6 +2644,15 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               </div>
             </div>
             <p id="bag-storage-desc" class="text-[10px] text-indigo-200 leading-snug mt-1">前 <span id="bag-aging-cap">1</span> 格為「🌟 星光熟成格」（每 30 分鐘食材自動升 1 階／料理熟成交單 +15%🪙）。擴充達 Lv.2（32 格）解鎖袋內優先直交訂單！</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;flex-wrap:wrap;">
+              <div id="bag-filter-tabs" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                <button type="button" data-bag-filter="all" style="padding:3px 8px;border-radius:999px;font-size:10px;font-weight:900;border:1px solid #fcd34d;background:#f59e0b;color:#1e1b4b;cursor:pointer;">全部</button>
+                <button type="button" data-bag-filter="dish" style="padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;border:1px solid rgba(165,180,252,0.4);background:rgba(18,22,59,0.75);color:#e0e7ff;cursor:pointer;">料理</button>
+                <button type="button" data-bag-filter="ingredient" style="padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;border:1px solid rgba(165,180,252,0.4);background:rgba(18,22,59,0.75);color:#e0e7ff;cursor:pointer;">食材</button>
+                <button type="button" data-bag-filter="tool" style="padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;border:1px solid rgba(165,180,252,0.4);background:rgba(18,22,59,0.75);color:#e0e7ff;cursor:pointer;">道具</button>
+              </div>
+              <button id="btn-bag-retrieve-all" type="button" style="padding:3px 9px;border-radius:8px;font-size:10px;font-weight:900;background:rgba(16,185,129,0.22);border:1px solid #34d399;color:#a7f3d0;cursor:pointer;white-space:nowrap;">📤 全部取出</button>
+            </div>
           </div>
           <div id="storage-grid" class="grid grid-cols-4 gap-2"></div>
         </div>
@@ -2814,7 +2825,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             </div>
             <span id="daily-dishes-reward-pill" class="px-2 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/50 text-[10px] font-black text-pink-200 shrink-0">💎 +10</span>
           </div>
-          <div id="daily-dishes-list" class="flex flex-col gap-1.5 max-h-[190px] overflow-y-auto pr-0.5"></div>
+          <div id="daily-dishes-list" class="flex flex-col gap-1.5 overflow-y-auto pr-0.5" style="max-height:190px; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
           <button id="btn-claim-daily-dishes" type="button" class="w-full py-2 rounded-xl bg-indigo-950/80 text-indigo-300 border border-indigo-400/40 text-xs font-black transition">再交付 5 道料理即可領取 +10💎</button>
         </div>
       </div>
@@ -6244,6 +6255,55 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
       ];
 
       let _bagDragState = null;
+      let _bagFilter = 'all';
+      function _matchesBagFilter(it, filter) {
+        if (!it) return false;
+        if (filter === 'all') return true;
+        if (filter === 'dish') return it.kind === 'dish';
+        if (filter === 'ingredient') return it.kind === 'ingredient';
+        if (filter === 'tool') return it.kind !== 'dish' && it.kind !== 'ingredient';
+        return true;
+      }
+      function updateBagFilterTabStyles() {
+        document.querySelectorAll('[data-bag-filter]').forEach(btn => {
+          const active = btn.dataset.bagFilter === _bagFilter;
+          btn.style.background = active ? '#f59e0b' : 'rgba(18,22,59,0.75)';
+          btn.style.color = active ? '#1e1b4b' : '#e0e7ff';
+          btn.style.borderColor = active ? '#fcd34d' : 'rgba(165,180,252,0.4)';
+          btn.style.fontWeight = active ? '900' : '800';
+        });
+      }
+      function retrieveAllFromStorage() {
+        if (!state || !Array.isArray(state.storage)) return;
+        let moved = 0;
+        let boardFull = false;
+        for (let i = 0; i < state.storage.length; i++) {
+          const it = state.storage[i];
+          if (!it || !_matchesBagFilter(it, _bagFilter)) continue;
+          const empty = findNearestEmptyCell(31);
+          if (empty === -1) { boardFull = true; break; }
+          state.storage[i] = null;
+          state.board[empty] = { ...it, fresh: true };
+          moved++;
+        }
+        if (moved === 0) {
+          SFX.error();
+          showToast(boardFull ? '棋盤滿囉！先清出空位再取出物品！' : '目前分類內沒有可取出的物品喔！');
+          return;
+        }
+        SFX.spawn();
+        const labelMap = { all: '物品', dish: '料理', ingredient: '食材', tool: '道具' };
+        showToast(`📤 已取出 ${moved} 個${labelMap[_bagFilter] || '物品'}到棋盤${boardFull ? '（棋盤已滿）' : ''}！`);
+        saveState();
+        renderAll();
+      }
+      function _canManualMergeBagItems(a, b) {
+        if (!a || !b || a.sealed || b.sealed) return false;
+        if (a.kind !== 'ingredient' || b.kind !== 'ingredient' || a.id !== b.id) return false;
+        const meta = ITEM_MAP[a.id];
+        const chain = meta && CHAINS[meta.chainId];
+        return Boolean(meta && chain && meta.lv < chain.items.length);
+      }
       let _bagLastTouchAt = 0;
       let _bagGlobalBound = false;
       function _getBagScrollContainer() {
@@ -6273,7 +6333,10 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
         if (_bagDragState.timer) clearTimeout(_bagDragState.timer);
         if (_bagDragState.ghost && _bagDragState.ghost.parentNode) _bagDragState.ghost.parentNode.removeChild(_bagDragState.ghost);
-        document.querySelectorAll('.bag-drop-hover').forEach(el => el.classList.remove('bag-drop-hover'));
+        document.querySelectorAll('.bag-drop-hover, .bag-drop-merge').forEach(el => {
+          el.classList.remove('bag-drop-hover', 'bag-drop-merge');
+        });
+        document.querySelectorAll('.bag-merge-badge').forEach(el => el.remove());
         document.querySelectorAll('.bag-dragging-src').forEach(el => el.classList.remove('bag-dragging-src'));
         _setBagScrollLocked(false);
         _bagDragState = null;
@@ -6375,13 +6438,26 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (ds.ghost) {
           ds.ghost.style.transform = `translate(${clientX - 34}px, ${clientY - offsetY}px) scale(1.12)`;
         }
-        document.querySelectorAll('.bag-drop-hover').forEach(el => el.classList.remove('bag-drop-hover'));
+        document.querySelectorAll('.bag-drop-hover, .bag-drop-merge').forEach(el => {
+          el.classList.remove('bag-drop-hover', 'bag-drop-merge');
+        });
+        document.querySelectorAll('.bag-merge-badge').forEach(el => el.remove());
         const hit = document.elementFromPoint(clientX, clientY);
         const target = hit && hit.closest('[data-storage-idx]');
         if (target) {
           const tIdx = Number(target.dataset.storageIdx);
           if (!Number.isNaN(tIdx) && tIdx !== ds.idx) {
-            target.classList.add('bag-drop-hover');
+            const srcItem = state && state.storage ? state.storage[ds.idx] : null;
+            const dstItem = state && state.storage ? state.storage[tIdx] : null;
+            if (_canManualMergeBagItems(srcItem, dstItem)) {
+              target.classList.add('bag-drop-merge');
+              const mb = document.createElement('span');
+              mb.className = 'bag-merge-badge';
+              mb.textContent = '✨ 可合併';
+              target.appendChild(mb);
+            } else {
+              target.classList.add('bag-drop-hover');
+            }
             ds.hoverIdx = tIdx;
           } else {
             ds.hoverIdx = null;
@@ -6536,11 +6612,15 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         saveState();
         renderAll();
       }
+      function getReadyAppliancesHint() {
+        const readyCnt = APPLIANCES.filter(a => state.appliances[a.id] && state.appliances[a.id].readyDishId).length;
+        return readyCnt > 0 ? `（提醒：廚具內還有 ${readyCnt} 道已完成料理記得收取！）` : '';
+      }
       function abandonBossChallenge() {
         if (!state.activeBoss) return;
         state.activeBoss = null;
         SFX.tap();
-        showToast('🏳️ 已放棄本次魔王挑戰，整理好備料後隨時可免費再戰！');
+        showToast(`🏳️ 已放棄本次魔王挑戰，整理好備料後隨時可免費再戰！${getReadyAppliancesHint()}`);
         if (bgmEnabled && bgmTimer) startBgm();
         saveState();
         renderAll();
@@ -9196,7 +9276,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
               </div>
             </div>
             <div class="flex flex-col gap-1.5">${uniqChains.map(genStatusRow).join('')}</div>
-            <button id="btn-info-highlight-board" type="button" class="w-full py-2 rounded-xl emerald-btn text-xs font-black">🎯 關閉並高亮棋盤上的產生器與食材</button>
+            <button type="button" class="btn-info-highlight-board w-full py-2 rounded-xl emerald-btn text-xs font-black">🎯 關閉並高亮棋盤上的產生器與食材</button>
             <p class="text-[11px] text-amber-900 leading-relaxed">💡 備齊兩種食材後，直接拖曳到上方「<b>${miniAppIcon(app.id, 15)}${app.name}</b>」，或點一下「<b>${miniAppIcon(app.id, 15)}${app.name}</b>」按「一鍵烹飪」即可開始製作！</p>
           `;
         } else {
@@ -9214,21 +9294,14 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           `).join('');
           bodyEl.innerHTML = `
             ${genStatusRow(it.chainId)}
-            <button id="btn-info-highlight-board" type="button" class="w-full py-2 rounded-xl emerald-btn text-xs font-black">🎯 關閉並高亮棋盤上的產生器與食材</button>
+            <button type="button" class="btn-info-highlight-board w-full py-2 rounded-xl emerald-btn text-xs font-black">🎯 關閉並高亮棋盤上的產生器與食材</button>
             <div class="grid grid-cols-3 gap-1.5">${chainHtml}</div>
           `;
         }
 
-        bodyEl.querySelectorAll('[data-info-deploy-gen]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const cid = btn.dataset.infoDeployGen;
-            if (deployGeneratorFromVault(cid)) {
-              openItemSourceModal(kind, id);
-            }
-          });
-        });
 
-        const hlBtn = bodyEl.querySelector('#btn-info-highlight-board');
+
+        const hlBtn = bodyEl.querySelector('.btn-info-highlight-board');
         if (hlBtn) {
           hlBtn.addEventListener('click', () => {
             document.getElementById('item-info-modal').classList.add('hidden');
@@ -11222,32 +11295,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         });
       }
 
-      function deployGeneratorFromVault(chainId) {
-        const idx = state.genVault.indexOf(chainId);
-        if (idx === -1) return false;
-        const empty = findNearestEmptyCell(31);
-        if (empty === -1) { SFX.error(); showToast('棋盤滿囉！先清出空位再取出產生器！'); return false; }
-        state.genVault.splice(idx, 1);
-        state.board[empty] = { kind: 'generator', chainId, fresh: true };
-        SFX.spawn();
-        showToast(`📤 已將「${CHAINS[chainId].name}」放上棋盤！`);
-        saveState();
-        renderAll();
-        return true;
-      }
 
-      function recallGeneratorToVault(chainId) {
-        const bIdx = state.board.findIndex(c => c && c.kind === 'generator' && c.chainId === chainId);
-        if (bIdx === -1) return false;
-        state.board[bIdx] = null;
-        if (!state.genVault.includes(chainId)) state.genVault.push(chainId);
-        if (selectedCell === bIdx) selectedCell = null;
-        SFX.tap();
-        showToast(`📥 已將「${CHAINS[chainId].name}」收回產生器庫！`);
-        saveState();
-        renderAll();
-        return true;
-      }
 
       function optimizeGeneratorsForOrders() {
         const neededChains = new Set();
@@ -11336,9 +11384,15 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
         const hasEmptyAging = state.storage.slice(0, agingCnt).some(x => !x);
         const nowT = Date.now();
+        updateBagFilterTabStyles();
         const stGrid = document.getElementById('storage-grid');
         stGrid.innerHTML = '';
+        let shownCnt = 0;
         state.storage.forEach((it, idx) => {
+          if (_bagFilter !== 'all') {
+            if (!it || !_matchesBagFilter(it, _bagFilter)) return;
+          }
+          shownCnt++;
           const isAgingSlot = idx < agingCnt;
           const card = document.createElement('div');
           if (it) {
@@ -11385,6 +11439,9 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           }
           stGrid.appendChild(card);
         });
+        if (_bagFilter !== 'all' && shownCnt === 0) {
+          stGrid.innerHTML = '<div class="col-span-4 text-center text-xs text-indigo-300 py-4">此分類目前沒有存入物品喔！</div>';
+        }
       }
 
       function placeFromTray(idx) {
@@ -13074,7 +13131,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             if (nowT >= state.activeBoss.endsAt) {
               state.activeBoss = null;
               SFX.error();
-              showToast('⏰ 魔王 3 分鐘挑戰時間到！整理好備料後可隨時免費再戰！');
+              showToast(`⏰ 魔王 3 分鐘挑戰時間到！整理好備料後可隨時免費再戰！${getReadyAppliancesHint()}`);
               saveState();
               if (bgmEnabled && bgmTimer) startBgm();
               renderAll();
@@ -13392,6 +13449,15 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFitBoard);
         const _bvClaimBtn = document.getElementById('btn-boss-victory-claim');
         if (_bvClaimBtn) _bvClaimBtn.addEventListener('click', claimBossVictoryAndRestore);
+        document.querySelectorAll('[data-bag-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            _bagFilter = btn.dataset.bagFilter || 'all';
+            SFX.tap();
+            renderBag();
+          });
+        });
+        const _bagRetAll = document.getElementById('btn-bag-retrieve-all');
+        if (_bagRetAll) _bagRetAll.addEventListener('click', retrieveAllFromStorage);
         window._appBooted = true;
         startLoop();
         if (state && state.activeBoss && state.activeBoss.victoryPending) {
