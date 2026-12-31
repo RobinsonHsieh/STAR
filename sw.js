@@ -1,4 +1,4 @@
-const CACHE_NAME = 'starlight-kitchen-pwa-v86';
+const CACHE_NAME = 'starlight-kitchen-pwa-v90c';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
