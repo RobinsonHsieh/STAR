@@ -9363,7 +9363,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         }
         if (cellItem.kind === 'dish') {
           const d = DISH_MAP[cellItem.id];
-          return { emoji: d.emoji, badge: d.badge, name: d.name, desc: '星級烹飪料理！可直接交付顧客訂單', lv: '料理', sell: d.sell };
+          return { emoji: d.emoji, img: d.img || (typeof V88_ART !== 'undefined' && V88_ART[d.id]) || '', badge: d.badge, name: d.name, desc: '星級烹飪料理！可直接交付顧客訂單', lv: '料理', sell: d.sell };
         }
         return null;
       }
@@ -10928,7 +10928,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
           const meta = ITEM_MAP[state.board[i1].id];
           const nextMeta = CHAINS[meta.chainId].items[meta.lv];
           SFX.tap();
-          inspIcon.textContent = nextMeta.emoji;
+          inspIcon.innerHTML = renderIconHtml({ ...nextMeta, img: ITEM_IMG_MAP[nextMeta.id] || '' });
           inspTitle.textContent = isSealed ? `💡 解鎖封膜「${meta.name}」！` : `💡 合併兩個「${meta.name}」`;
           inspDesc.textContent = `拖曳合併升級為「${nextMeta.name} (Lv.${nextMeta.lv})」！`;
           showToast(`💡 將發綠光的 ${meta.emoji}${meta.name} 拖曳合併！`);
@@ -15079,7 +15079,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v104';
+        const APP_VERSION = 'v105';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
