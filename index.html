@@ -10745,6 +10745,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
             saveState();
             renderHeader();
             renderBoard();
+            renderOrders();
             renderInspector();
             renderStreakBar();
             renderQuestClaimFab();
@@ -15078,7 +15079,7 @@ button{cursor:pointer;}img,svg{display:block;max-width:100%;}h1,h2,h3,h4,p{margi
         requestAnimationFrame(fitBoardToViewport);
 
         // === ANDROID & iOS PWA INSTALL + SAFE AUTO-UPDATE PROMPT (v9) ===
-        const APP_VERSION = 'v103';
+        const APP_VERSION = 'v104';
         const verEl = document.getElementById('app-version-label');
         if (verEl) verEl.textContent = APP_VERSION;
 
